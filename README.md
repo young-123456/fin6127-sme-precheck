@@ -6,7 +6,7 @@
 ## 1. 快速启动（零依赖，两种方式任选）
 
 ```bash
-git clone <你的仓库地址>
+git clone https://github.com/young-123456/fin6127-sme-precheck.git
 cd fin6127-sme-precheck
 ```
 
