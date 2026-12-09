@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>掌柜贷 · 规则引擎单元测试</title>
+<style>
+body{font-family:"Microsoft YaHei",system-ui,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;background:#f5f6f8;color:#1f2329}
+.card{background:#fff;border:1px solid #e3e6eb;border-radius:10px;padding:18px}
+.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eef0f3;font-size:13px}
+.pass{color:#1a7f37;font-weight:600}
+.fail{color:#c03434;font-weight:600}
+</style>
+</head>
+<body>
+<div class="card">
+  <h2>规则引擎单元测试（src/rules.js + src/products.js）</h2>
+  <p id="summary" style="font-size:13px;color:#646a73;margin:8px 0 12px"></p>
+  <div id="results"></div>
+</div>
+<script src="../src/products.js"></script>
+<script src="../src/rules.js"></script>
+<script>
+const { PRODUCTS, DEFAULT_CLIENTS } = window.PrecheckProducts;
+const Rules = window.PrecheckRules;
+
+const cases = [];
+function test(name, fn) {
+  try {
+    fn();
+    cases.push({ name, ok: true });
+  } catch (e) {
+    cases.push({ name, ok: false, err: e.message });
+  }
+}
+function assert(cond, msg) {
+  if (!cond) throw new Error(msg || 'Assertion failed');
+}
+
+test('规则库包含 8 个公开产品且默认首位为农行抵押 e 贷（12 项材料）', () => {
+  assert(PRODUCTS.length === 8, '产品数应为 8');
+  assert(PRODUCTS[0].id === 'abc' && PRODUCTS[0].materials.length === 12);
+});
+
+test('跨材料一致性：同音异形字「张叁」vs「张三」判定为不一致', () => {
+  const rows = Rules.checkConsistency(DEFAULT_CLIENTS[0].consistency);
+  assert(rows[0].status === '一致');
+  assert(rows[1].status === '一致');
+  assert(rows[2].status === '不一致' && rows[2].cls === 'bad');
+});
+
+test('跨材料一致性：统一社会信用代码少 1 位判定为不一致', () => {
+  const rows = Rules.checkConsistency(DEFAULT_CLIENTS[2].consistency);
+  assert(rows[1].status === '不一致');
+});
+
+test('公开准入条件：农行抵押 e 贷命中房地产业返回不符合', () => {
+  const abc = PRODUCTS.find(p => p.id === 'abc');
+  const rows = Rules.checkEligibility(abc, { foundDate: '2021-01-01', amount: 80, ownerAge: 40, industry: '房地产业' });
+  const ind = rows.find(r => r.item === '行业限制');
+  assert(ind && ind.status === '不符合');
+});
+
+test('公开准入条件：建行云税贷返回「表面符合」并保留待人工确认项', () => {
+  const ccbT = PRODUCTS.find(p => p.id === 'ccb_t');
+  const rows = Rules.checkEligibility(ccbT, DEFAULT_CLIENTS[1].profile);
+  const tax = rows.find(r => r.item === '纳税信用等级');
+  const man = rows.find(r => r.item === '信用记录与经营真实性');
+  assert(tax && tax.status === '表面符合');
+  assert(man && man.status === '待人工确认');
+});
+
+test('公开准入条件：王记汽修成立年限 0.7 年 < 1 年触发不符合', () => {
+  const ccbG = PRODUCTS.find(p => p.id === 'ccb_g');
+  const rows = Rules.checkEligibility(ccbG, DEFAULT_CLIENTS[2].profile);
+  const yr = rows.find(r => r.item === '成立年限');
+  assert(yr && yr.status === '不符合');
+});
+
+test('材料齐备度：主案例勾选 11/12 项仅缺失《房产评估报告》', () => {
+  const abc = PRODUCTS.find(p => p.id === 'abc');
+  const missing = Rules.checkMaterials(abc, new Set(DEFAULT_CLIENTS[0].checkedMaterialIndices));
+  assert(missing.length === 1 && missing[0].detail === '房产评估报告' && missing[0].status === '缺材料');
+});
+
+test('流水健康度三指标：主案例计算结果严格匹配文档（8.2 万 / 38% / 4.2 月）', () => {
+  const cf = DEFAULT_CLIENTS[0].cashflowSummary;
+  const m = Rules.calcCashflowMetrics(cf.revenue, cf.netCashflow, cf.cashBal, cf.fixedCost);
+  assert(Math.abs(m.netMean - 8.2) < 1e-6);
+  assert(m.display.volPct === '38%');
+  assert(m.display.runwayMonths === '4.2 月');
+});
+
+test('流水健康度边界：月均固定支出为 0 时显示「—」而非 Infinity', () => {
+  const cf = DEFAULT_CLIENTS[0].cashflowSummary;
+  const m = Rules.calcCashflowMetrics(cf.revenue, cf.netCashflow, 34.3, 0);
+  assert(Number.isNaN(m.runwayMonths) && m.display.runwayMonths === '—');
+});
+
+test('CSV 本地解析：可正确解析 6 个月标准流水并统计非经营性标记', () => {
+  const sample = [
+    'month,operating_revenue_wan,operating_outflow_wan,net_operating_cashflow_wan,non_operating_flag,note',
+    '2026-07,22.0,10.0,12.0,0,a',
+    '2026-08,16.0,6.5,9.5,0,b',
+    '2026-09,10.0,3.2,6.8,0,c',
+    '2026-10,11.0,3.8,7.2,1,d',
+    '2026-11,17.0,8.1,8.9,0,e',
+    '2026-12,8.0,3.2,4.8,0,f'
+  ].join('\n');
+  const parsed = Rules.parseCashflowCsv(sample);
+  assert(parsed.revenue.length === 6 && parsed.flaggedCount === 1);
+});
+
+const passed = cases.filter(c => c.ok).length;
+document.getElementById('summary').textContent = `共 ${cases.length} 项测试：通过 ${passed} 项，失败 ${cases.length - passed} 项。`;
+document.getElementById('results').innerHTML = cases.map(c =>
+  `<div class="row"><span>${c.name}${c.err ? '（' + c.err + '）' : ''}</span><span class="${c.ok ? 'pass' : 'fail'}">${c.ok ? 'PASS' : 'FAIL'}</span></div>`
+).join('');
+</script>
+</body>
+</html>

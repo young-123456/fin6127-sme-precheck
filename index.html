@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>掌柜贷 · 贷前预审工作台</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;background:#f5f6f8;color:#1f2329;line-height:1.6;padding:24px}
+.wrap{max-width:780px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px;gap:8px;flex-wrap:wrap}
+h1{font-size:19px}
+header span,.sub,.note{font-size:12px;color:#8a8f99}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.steps button{flex:1;min-width:112px;padding:8px 4px;font-size:13px;border:1px solid #d9dce1;background:#fff;border-radius:8px;cursor:pointer;color:#646a73}
+.steps button.on{background:#1f2329;color:#fff;border-color:#1f2329}
+.card{background:#fff;border:1px solid #e3e6eb;border-radius:12px;padding:20px;margin-bottom:16px}
+.card h2{font-size:16px;margin-bottom:4px}
+.sub{margin-bottom:14px}
+label{font-size:13px;color:#646a73;display:block;margin:10px 0 4px}
+input,select{width:100%;padding:8px 10px;font-size:14px;border:1px solid #d9dce1;border-radius:8px;background:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.btn{padding:9px 18px;font-size:14px;border:1px solid #1f2329;background:#1f2329;color:#fff;border-radius:8px;cursor:pointer;margin-top:16px}
+.btn.ghost{background:#fff;color:#1f2329}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid #eef0f3;vertical-align:top}
+th{color:#8a8f99;font-size:12px}
+.tag{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.ok{background:#e8f5ec;color:#1a7f37}
+.bad{background:#fdecec;color:#c03434}
+.warn{background:#fdf3e3;color:#a3650a}
+.muted{background:#eef0f3;color:#646a73}
+.client{display:flex;justify-content:space-between;gap:8px;border:1px solid #e3e6eb;border-radius:8px;padding:12px;margin-bottom:8px;cursor:pointer}
+.client.sel{border:2px solid #1f2329}
+.client small{display:block;font-size:12px;color:#8a8f99}
+.metric{background:#f5f6f8;border-radius:8px;padding:14px}
+.metric .k{font-size:12px;color:#8a8f99}
+.metric .v{font-size:24px;font-weight:600}
+.checkline{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #f2f3f5;font-size:13px}
+.checkline input{width:auto}
+.checkline span{flex:1}
+.banner{font-size:13px;padding:10px 14px;border-radius:8px;margin:10px 0;background:#eaf2fd;color:#2456a6}
+.result{margin-top:14px;padding:12px;border-radius:8px;background:#f5f6f8}
+.csvbox{margin:10px 0 14px;padding:12px;border:1px dashed #cfd4dc;border-radius:8px;background:#fafbfc;font-size:13px}
+.csvbox input[type=file]{border:0;padding:4px 0;background:transparent;font-size:12px}
+@media(max-width:600px){body{padding:12px}.grid2,.grid3{grid-template-columns:1fr}.steps button{min-width:30%}}
+@media print{body{background:#fff;padding:0}.steps,.btn,header span,[data-p="0"],[data-p="1"],[data-p="2"],[data-p="3"]{display:none!important}.card{border:0}[data-p="4"]{display:block!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>掌柜贷 · 贷前预审工作台</h1>
+    <span>可运行 Demo v2.1 · 对齐 3.1 正文与附录 A v1.1 · 教学演示</span>
+  </header>
+
+  <div class="steps" id="stepbar">
+    <button data-s="0" class="on" onclick="go(0)">① 选客户</button>
+    <button data-s="1" onclick="go(1)">② 匹配产品</button>
+    <button data-s="2" onclick="go(2)">③ 录入与核对</button>
+    <button data-s="3" onclick="go(3)">④ 流水健康度</button>
+    <button data-s="4" onclick="go(4)">⑤ 导出报告</button>
+  </div>
+
+  <!-- P1 选客户 -->
+  <section class="card" data-p="0">
+    <h2>客户列表</h2>
+    <p class="sub">代账人员视角：一个账户服务多家小微客户。选中客户后，系统自动载入该客户的 Mock 档案与默认产品。</p>
+    <div id="clientList"></div>
+    <button class="btn" onclick="go(1)">下一步：匹配产品</button>
+  </section>
+
+  <!-- P2 匹配产品 -->
+  <section class="card" data-p="1" hidden>
+    <h2>匹配产品</h2>
+    <p class="sub">切换产品后，材料包和公开准入条件随之更新。本工具只做材料核对与现金流体检，不预测能否获批。</p>
+    <div class="banner" id="clientBanner"></div>
+    <label>目标产品（规则库共 8 个，按材料复杂度降序排列）</label>
+    <select id="productSel" onchange="selectProduct()"></select>
+    <div id="productInfo" class="note" style="margin-top:8px"></div>
+    <div class="btnrow">
+      <button class="btn ghost" onclick="go(0)">上一步</button>
+      <button class="btn" onclick="go(2)">下一步：录入与核对</button>
+    </div>
+  </section>
+
+  <!-- P3 录入与核对 -->
+  <section class="card" data-p="2" hidden>
+    <h2>录入与核对</h2>
+    <p class="sub">带 * 为必填；标「待人工确认」的项目请按实际填写，不要替银行下结论。现金流三个指标在下一步算，不在这里。</p>
+    <label style="margin-top:14px;font-weight:600;color:#1f2329">跨材料一致性（三项字段，各取两个来源）</label>
+    <div class="grid2">
+      <div><label>企业名称（营业执照）*</label><input id="nameLic"></div>
+      <div><label>企业名称（购销合同）*</label><input id="nameCon"></div>
+      <div><label>统一社会信用代码（营业执照）*</label><input id="usccLic"></div>
+      <div><label>统一社会信用代码（纳税申报表）*</label><input id="usccTax"></div>
+      <div><label>法定代表人（营业执照）*</label><input id="legalLic"></div>
+      <div><label>法定代表人（购销合同）*</label><input id="legalContract"></div>
+    </div>
+    <label style="margin-top:14px;font-weight:600;color:#1f2329">企业与经营信息</label>
+    <div class="grid2">
+      <div><label>成立日期 *</label><input id="foundDate" type="date"></div>
+      <div><label>申请金额（万元）*</label><input id="amount" type="number" min="0"></div>
+      <div><label>企业主年龄 *</label><input id="ownerAge" type="number" min="18" max="80"></div>
+      <div>
+        <label>所属行业 *</label>
+        <select id="industry">
+          <option>餐饮业</option>
+          <option>零售业</option>
+          <option>房地产业</option>
+          <option>金融业</option>
+        </select>
+      </div>
+      <div>
+        <label>纳税信用等级</label>
+        <select id="taxGrade">
+          <option>A</option><option>B</option><option>M</option><option>C</option><option>D</option>
+        </select>
+      </div>
+      <div><label>近 12 个月纳税总额（元）</label><input id="taxTotal" type="number" min="0"></div>
+      <div><label>他行授信家数</label><input id="bankCount" type="number" min="0"></div>
+    </div>
+    <label style="margin-top:14px;font-weight:600;color:#1f2329">材料包（勾选您手上已有的材料，未勾选即列入缺失清单）</label>
+    <div id="matList"></div>
+    <div class="btnrow">
+      <button class="btn ghost" onclick="go(1)">上一步</button>
+      <button class="btn" onclick="runCheck()">运行核对</button>
+    </div>
+    <div id="checkResult"></div>
+    <button class="btn" onclick="go(3)">下一步：流水健康度</button>
+  </section>
+
+  <!-- P4 流水健康度 -->
+  <section class="card" data-p="3" hidden>
+    <h2>流水健康度</h2>
+    <p class="sub">近 6 个月经营流水模拟值；支持导入 <code>mock/cashflow_*.csv</code> 本地覆盖（无网络上传）。</p>
+    <div class="csvbox">
+      <b>可选：导入月度流水 CSV（纯本地解析）</b>
+      <input type="file" id="csvFileInput" accept=".csv" onchange="handleCsvUpload(event)">
+      <div id="csvStatus" class="note">当前使用所选客户的内置 Mock 流水数据。</div>
+    </div>
+    <div id="flowInputs" class="grid2"></div>
+    <div class="grid2">
+      <div><label>期末现金余额（万元）</label><input id="cashBal" type="number" step="0.1"></div>
+      <div><label>月均固定支出（万元）</label><input id="fixedCost" type="number" step="0.1"></div>
+    </div>
+    <div class="btnrow">
+      <button class="btn ghost" onclick="go(2)">上一步</button>
+      <button class="btn" onclick="calcFlow()">重新计算</button>
+      <button class="btn" onclick="makeReport();go(4)">生成报告</button>
+    </div>
+    <div id="flowResult"></div>
+    <p class="note" style="margin-top:10px">这些指标仅描述现金流，不是信用评分，不预测违约，也不输出贷款额度。现金支撑月数是您交给客户的增值结论，不是给老板看的仪表盘。</p>
+  </section>
+
+  <!-- P5 导出报告 -->
+  <section class="card" data-p="4" hidden>
+    <h2>融资准备报告</h2>
+    <p class="sub" id="reportMeta"></p>
+    <div id="report"></div>
+    <div class="btnrow">
+      <button class="btn ghost" onclick="go(3)">返回修改</button>
+      <button class="btn" onclick="window.print()">打印 / 另存为 PDF</button>
+    </div>
+    <p class="note" style="margin-top:8px">点击打印 / 另存为 PDF，可直接交给银行客户经理，也可作为增值报告交给客户。第六节免责声明不得删除。</p>
+  </section>
+
+  <p class="note">单机 HTML · 无网络请求 · 数据不上传 · 规则快照 2026-12-09 · 银行政策以当地分行最新公告为准</p>
+</div>
+
+<script src="src/products.js"></script>
+<script src="src/rules.js"></script>
+<script>
+const products = window.PrecheckProducts.PRODUCTS;
+const clients = window.PrecheckProducts.DEFAULT_CLIENTS;
+const Rules = window.PrecheckRules;
+
+let state = {
+  client: 0,
+  product: 'abc',
+  checked: new Set(),
+  checkRows: [],
+  metrics: null,
+  months: ['2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12']
+};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function curProduct() {
+  return products.find(p => p.id === state.product);
+}
+
+function go(n) {
+  document.querySelectorAll('[data-p]').forEach(x => x.hidden = +x.dataset.p !== n);
+  document.querySelectorAll('[data-s]').forEach(x => x.classList.toggle('on', +x.dataset.s === n));
+  if (n === 4) makeReport();
+  window.scrollTo(0, 0);
+}
+
+function renderClients() {
+  $('clientList').innerHTML = clients.map(c =>
+    `<div class="client ${state.client === c.id ? 'sel' : ''}" onclick="selectClient(${c.id})">
+      <div><b>${esc(c.name)}</b><small>${esc(c.meta)}</small></div>
+      <span class="tag ${state.client === c.id ? 'ok' : 'muted'}">${state.client === c.id ? '已选中' : esc(c.status)}</span>
+    </div>`
+  ).join('');
+  $('clientBanner').textContent = '当前客户：' + clients[state.client].name;
+}
+
+function loadClientData(clientId) {
+  const c = clients.find(x => x.id === clientId) || clients[0];
+  state.client = c.id;
+  state.product = c.defaultProductId;
+  state.checked = new Set(c.checkedMaterialIndices || []);
+  state.checkRows = [];
+  state.months = c.cashflowSummary.months.slice();
+
+  $('nameLic').value = c.consistency.nameLic;
+  $('nameCon').value = c.consistency.nameCon;
+  $('usccLic').value = c.consistency.usccLic;
+  $('usccTax').value = c.consistency.usccTax;
+  $('legalLic').value = c.consistency.legalLic;
+  $('legalContract').value = c.consistency.legalContract;
+
+  $('foundDate').value = c.profile.foundDate;
+  $('amount').value = c.profile.amount;
+  $('ownerAge').value = c.profile.ownerAge;
+  $('industry').value = c.profile.industry;
+  $('taxGrade').value = c.profile.taxGrade;
+  $('taxTotal').value = c.profile.taxTotal;
+  $('bankCount').value = c.profile.bankCount;
+
+  $('productSel').value = state.product;
+  $('cashBal').value = c.cashflowSummary.cashBal;
+  $('fixedCost').value = c.cashflowSummary.fixedCost;
+  $('csvStatus').textContent = `当前使用客户「${c.name}」的内置 Mock 流水数据。`;
+
+  renderClients();
+  renderProductInfo();
+  renderMaterials();
+  renderFlow(c.cashflowSummary.revenue, c.cashflowSummary.netCashflow);
+  $('checkResult').innerHTML = '';
+  calcFlow();
+}
+
+function selectClient(i) {
+  loadClientData(i);
+}
+
+function renderProducts() {
+  $('productSel').innerHTML = products.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
+  $('productSel').value = state.product;
+  renderProductInfo();
+}
+
+function selectProduct() {
+  state.product = $('productSel').value;
+  state.checked = new Set();
+  state.checkRows = [];
+  renderProductInfo();
+  renderMaterials();
+  $('checkResult').innerHTML = '';
+}
+
+function renderProductInfo() {
+  const p = curProduct();
+  $('productInfo').innerHTML = `担保：${esc(p.type)} ｜ 办理：${esc(p.mode)} ｜ 演示材料包：<b>${p.materials.length} 项</b><br>额度与年限仅用于核对公开上限/门槛，不代表客户可获批。`;
+}
+
+function renderMaterials() {
+  const p = curProduct();
+  $('matList').innerHTML = p.materials.length
+    ? p.materials.map((m, i) => `<label class="checkline"><input type="checkbox" ${state.checked.has(i) ? 'checked' : ''} onchange="toggleMat(${i},this.checked)"><span>${esc(m)}</span></label>`).join('')
+    : '<div class="banner">本产品无纸质材料包；仍需线上身份认证、税务/征信等数据授权。这里核对公开准入条件，不代替银行审批。</div>';
+}
+
+function toggleMat(i, on) {
+  on ? state.checked.add(i) : state.checked.delete(i);
+  state.checkRows = [];
+}
+
+function tag(text, cls) {
+  return `<span class="tag ${cls}">${esc(text)}</span>`;
+}
+
+function runCheck() {
+  const p = curProduct();
+  const consistInput = {
+    nameLic: $('nameLic').value,
+    nameCon: $('nameCon').value,
+    usccLic: $('usccLic').value,
+    usccTax: $('usccTax').value,
+    legalLic: $('legalLic').value,
+    legalContract: $('legalContract').value
+  };
+  const profile = {
+    foundDate: $('foundDate').value,
+    amount: $('amount').value,
+    ownerAge: $('ownerAge').value,
+    industry: $('industry').value,
+    taxGrade: $('taxGrade').value,
+    taxTotal: $('taxTotal').value,
+    bankCount: $('bankCount').value
+  };
+  const rows = Rules.checkConsistency(consistInput)
+    .concat(Rules.checkEligibility(p, profile))
+    .concat(Rules.checkMaterials(p, state.checked));
+
+  state.checkRows = rows;
+  const missing = p.materials.length - state.checked.size;
+  const cBad = rows.filter(r => r.kind === 'consist' && r.cls === 'bad').length;
+  const rBad = rows.filter(r => r.kind === 'rule' && r.cls === 'bad').length;
+  const man = rows.filter(r => r.cls === 'warn').length;
+
+  $('checkResult').innerHTML =
+    `<div class="result"><b>核对完成：</b>${p.materials.length ? `材料 ${state.checked.size}/${p.materials.length} 项已备，缺失 ${missing} 项` : '本产品无需纸质材料（演示材料包 0 项），仍需税务/征信授权'}；跨材料不一致 ${cBad} 处；公开准入不符合 ${rBad} 项；待人工确认 ${man} 项。</div>
+    <table>
+      <thead><tr><th>检查项</th><th>结果</th><th>判定</th><th>边界说明</th></tr></thead>
+      <tbody>${rows.map(r => `<tr><td>${esc(r.item)}</td><td>${esc(r.detail || r.status)}</td><td>${tag(r.status, r.cls)}</td><td>${esc(r.note)}</td></tr>`).join('')}</tbody>
+    </table>`;
+}
+
+function renderFlow(revArr, netArr) {
+  $('flowInputs').innerHTML = revArr.map((v, i) =>
+    `<div><label>${esc(state.months[i] || (i + 7) + ' 月')} 经营收入（万元）</label><input id="rev${i}" type="number" value="${v}" step="0.1"></div>
+     <div><label>${esc(state.months[i] || (i + 7) + ' 月')} 净经营现金流（万元）</label><input id="net${i}" type="number" value="${netArr[i]}" step="0.1"></div>`
+  ).join('');
+}
+
+function handleCsvUpload(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const parsed = Rules.parseCashflowCsv(e.target.result);
+      state.months = parsed.months;
+      renderFlow(parsed.revenue, parsed.netCashflow);
+      calcFlow();
+      $('csvStatus').textContent = `已本地导入 ${file.name}（6 个月数据${parsed.flaggedCount ? `；含 ${parsed.flaggedCount} 个月份标注 ⚠️ 非经营往来需复核` : ''}）。`;
+    } catch (err) {
+      alert('CSV 解析失败：' + err.message);
+    }
+  };
+  reader.readAsText(file, 'utf-8');
+}
+
+function calcFlow() {
+  const r = [0, 1, 2, 3, 4, 5].map(i => +$('rev' + i).value);
+  const n = [0, 1, 2, 3, 4, 5].map(i => +$('net' + i).value);
+  if (r.some(isNaN) || n.some(isNaN)) return alert('请完整填写 6 个月数据');
+  const m = Rules.calcCashflowMetrics(r, n, $('cashBal').value, $('fixedCost').value);
+  state.metrics = m;
+  $('flowResult').innerHTML =
+    `<div class="grid3" style="margin-top:16px">
+      <div class="metric"><div class="k">月均净经营现金流</div><div class="v">${m.display.netMean}</div></div>
+      <div class="metric"><div class="k">收入波动率</div><div class="v">${m.display.volPct}</div></div>
+      <div class="metric"><div class="k">现金支撑月数</div><div class="v">${m.display.runwayMonths}</div></div>
+    </div>
+    <p class="note" style="margin-top:8px">样本标准差 ${m.revStd.toFixed(2)} 万 ÷ 月均收入 ${m.revMean.toFixed(2)} 万 = ${m.volPct.toFixed(1)}%。波动率高可能来自季节性，是否异常需人工判断——系统只提示，不定性。</p>`;
+}
+
+function makeReport() {
+  if (!state.checkRows.length) runCheck();
+  if (!state.metrics) calcFlow();
+  const p = curProduct();
+  const m = state.metrics;
+  const missing = p.materials.filter((_, i) => !state.checked.has(i));
+  const consist = state.checkRows.filter(r => r.kind === 'consist');
+  const rule = state.checkRows.filter(r => r.kind === 'rule');
+  const badC = consist.filter(r => r.cls === 'bad');
+  const badR = rule.filter(r => r.cls === 'bad');
+  const man = rule.filter(r => r.cls === 'warn');
+
+  const todo = [
+    ...missing.map(x => '补齐《' + x + '》'),
+    ...badC.map(r => '核对 ' + r.tagName + '（' + r.detail + '）'),
+    ...badR.map(r => '处理公开准入项：' + r.item)
+  ];
+
+  $('reportMeta').textContent = `客户：${clients[state.client].name} ｜ 产品：${p.name} ｜ 报告日期：${Rules.REF_DATE}`;
+  $('report').innerHTML =
+    `<h3>一、融资准备摘要</h3>
+    <p>${p.materials.length ? `材料已备 <b>${state.checked.size}/${p.materials.length}</b> 项，缺失 ${missing.length} 项` : '本产品无需纸质材料（材料包 0 项）'}；跨材料一致性发现 <b>${badC.length}</b> 处不一致；公开准入条件 ${badR.length} 项不符合、${man.length} 项待人工确认。</p>
+    <p>${todo.length ? '建议先处理：' + esc(todo.join('；')) + '，再提交银行客户经理。' : '材料表面齐备、公开条件未见不符，仍需由银行完成征信、贸易背景与押品核实。'}</p>
+
+    <h3 style="margin-top:12px">二、流水健康度指标</h3>
+    <table>
+      <thead><tr><th>指标</th><th>数值</th><th>口径</th></tr></thead>
+      <tbody>
+        <tr><td>月均净经营现金流</td><td>${m.netMean.toFixed(1)} 万元</td><td>近 6 个月（经营流入−流出）的算术平均</td></tr>
+        <tr><td>收入波动率</td><td>${m.volPct.toFixed(0)}%</td><td>月收入样本标准差（n−1）÷ 月均收入</td></tr>
+        <tr><td>现金支撑月数</td><td>${isNaN(m.runwayMonths) ? '—' : m.runwayMonths.toFixed(1) + ' 个月'}</td><td>期末现金余额 ÷ 月均固定支出</td></tr>
+      </tbody>
+    </table>
+    <p class="note">描述性指标，不打分、不预测违约；是否属季节性经营需人工判断。</p>
+
+    <h3 style="margin-top:12px">三、跨材料不一致项</h3>
+    <p>${badC.length ? badC.map(r => esc(r.detail + '（系统只发现差异，不判断哪份为真）')).join('<br>') : '未发现企业名称、统一社会信用代码、法定代表人姓名的跨材料差异。'}</p>
+
+    <h3 style="margin-top:12px">四、公开准入条件核对</h3>
+    <table>
+      <thead><tr><th>检查项</th><th>录入值 / 推算值</th><th>判定</th><th>边界说明</th></tr></thead>
+      <tbody>${rule.map(r => `<tr><td>${esc(r.item)}</td><td>${esc(r.detail)}</td><td>${tag(r.status, r.cls)}</td><td>${esc(r.note)}</td></tr>`).join('')}</tbody>
+    </table>
+
+    <h3 style="margin-top:12px">五、缺失材料清单</h3>
+    <p>${missing.length ? esc(missing.map(x => '《' + x + '》').join('、')) : '无（或本产品无纸质材料包）'}</p>
+
+    <h3 style="margin-top:12px">六、免责声明</h3>
+    <p style="font-size:12px;color:#8a8f99">本报告仅为融资准备辅助工具，不构成任何授信审批、贷款承诺或额度保证。流水健康度为描述性指标，不构成信用评价。最终审批以银行内部政策及人工审核为准。</p>`;
+}
+
+renderProducts();
+loadClientData(0);
+</script>
+</body>
+</html>

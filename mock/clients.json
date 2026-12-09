@@ -1,0 +1,104 @@
+[
+  {
+    "id": 0,
+    "clientCode": "C001",
+    "name": "张记餐饮管理有限公司",
+    "meta": "本次申请：抵押 e 贷",
+    "status": "材料待核对",
+    "defaultProductId": "abc",
+    "consistency": {
+      "nameLic": "张记餐饮管理有限公司",
+      "nameCon": "张记餐饮管理有限公司",
+      "usccLic": "91440300MA5F2A7X",
+      "usccTax": "91440300MA5F2A7X",
+      "legalLic": "张叁",
+      "legalContract": "张三"
+    },
+    "profile": {
+      "foundDate": "2021-03-02",
+      "amount": 80,
+      "ownerAge": 43,
+      "industry": "餐饮业",
+      "taxGrade": "A",
+      "taxTotal": 20000,
+      "bankCount": 1
+    },
+    "checkedMaterialIndices": [0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11],
+    "cashflowFile": "mock/cashflow_zhangji_catering.csv",
+    "cashflowSummary": {
+      "months": ["2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12"],
+      "revenue": [22.0, 16.0, 10.0, 11.0, 17.0, 8.0],
+      "netCashflow": [12.0, 9.5, 6.8, 7.2, 8.9, 4.8],
+      "cashBal": 34.3,
+      "fixedCost": 8.2
+    }
+  },
+  {
+    "id": 1,
+    "clientCode": "C002",
+    "name": "李姐便利店",
+    "meta": "本次申请：云税贷",
+    "status": "待授权税务数据",
+    "defaultProductId": "ccb_t",
+    "consistency": {
+      "nameLic": "深圳市南山区李姐便利店",
+      "nameCon": "深圳市南山区李姐便利店",
+      "usccLic": "91440300MA5H8K2P",
+      "usccTax": "91440300MA5H8K2P",
+      "legalLic": "李秀兰",
+      "legalContract": "李秀兰"
+    },
+    "profile": {
+      "foundDate": "2023-05-15",
+      "amount": 30,
+      "ownerAge": 38,
+      "industry": "零售业",
+      "taxGrade": "B",
+      "taxTotal": 8600,
+      "bankCount": 1
+    },
+    "checkedMaterialIndices": [],
+    "cashflowFile": "mock/cashflow_lijie_store.csv",
+    "cashflowSummary": {
+      "months": ["2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12"],
+      "revenue": [9.2, 9.8, 9.5, 10.1, 9.6, 10.4],
+      "netCashflow": [2.1, 2.3, 2.0, 2.4, 2.2, 2.5],
+      "cashBal": 15.6,
+      "fixedCost": 3.0
+    }
+  },
+  {
+    "id": 2,
+    "clientCode": "C003",
+    "name": "王记汽修",
+    "meta": "尚未匹配产品（建议演练：善担贷）",
+    "status": "未开始",
+    "defaultProductId": "ccb_g",
+    "consistency": {
+      "nameLic": "王记汽车维修服务部",
+      "nameCon": "王记汽车维修服务部",
+      "usccLic": "91440300MA5J9C1W",
+      "usccTax": "91440300MA5J9C1",
+      "legalLic": "王建国",
+      "legalContract": "王建国"
+    },
+    "profile": {
+      "foundDate": "2026-03-10",
+      "amount": 120,
+      "ownerAge": 52,
+      "industry": "零售业",
+      "taxGrade": "M",
+      "taxTotal": 4200,
+      "bankCount": 3
+    },
+    "checkedMaterialIndices": [0, 1, 2, 4, 5],
+    "cashflowFile": "mock/cashflow_wangji_auto.csv",
+    "cashflowSummary": {
+      "months": ["2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12"],
+      "revenue": [18.5, 12.0, 14.2, 9.5, 16.8, 11.0],
+      "netCashflow": [5.4, 2.8, 3.6, 1.5, 4.9, 2.2],
+      "cashBal": 18.0,
+      "fixedCost": 6.0
+    }
+  }
+]
