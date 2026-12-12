@@ -1,0 +1,1571 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>掌柜贷 · 贷前预审工作台</title>
+<style>
+/* ===== 设计令牌（海蓝主调 · 五色克制 · 玻璃拟物） ===== */
+:root{
+  /* 主强调色（海蓝） */
+  --accent:#2563C9;
+  --accent-hover:#1E52A8;
+  --accent-active:#1A458C;
+  --accent-soft:#E3ECFA;
+  /* 第二强调色（琥珀橙，指标/亮点） */
+  --accent2:#C77E2E;
+  --accent2-soft:#F6EADB;
+  /* 文字 */
+  --fg-primary:#172130;
+  --fg-secondary:#46536A;
+  --fg-muted:#6E7A90;
+  --fg-on-accent:#FFFFFF;
+  /* 背景五层 */
+  --bg-canvas:#E9ECF1;
+  --bg-surface:#F6F7F9;
+  --bg-raised:#FFFFFF;
+  --bg-subtle:#DEE2E8;
+  --bg-inset:#E3E7ED;
+  /* 描边 */
+  --border-subtle:#E2E5E9;
+  --border-default:#C4CAD4;
+  --border-strong:#8D99B0;
+  /* 状态色（低饱和） */
+  --status-success:#2E7D32;
+  --status-success-bg:#E7EFE8;
+  --status-warning:#8A5A00;
+  --status-warning-bg:#F4EEE0;
+  --status-danger:#A83B33;
+  --status-danger-bg:#F6E9E8;
+  --status-info:#2563C9;
+  --status-info-bg:#E3ECFA;
+  /* 阴影 */
+  --shadow-panel:0 1px 2px rgba(23,33,48,.05),0 4px 16px rgba(23,33,48,.06);
+  --shadow-strong:0 8px 28px rgba(23,33,48,.12);
+  /* 圆角三档 */
+  --radius-sm:6px;
+  --radius-md:10px;
+  --radius-lg:14px;
+  /* 字体 */
+  --font-body:"PingFang SC","Microsoft YaHei",-apple-system,"Segoe UI",sans-serif;
+  /* ===== 品牌令牌（掌柜贷 · 贷前预审工作台） ===== */
+  --brand-hi:#1E52A8;
+  --brand-lo:#3B82D6;
+  --brand-glow:rgba(37,99,201,.22);
+  --brand-grad:linear-gradient(135deg,#2563C9 0%,#3B82D6 55%,#6EA8E8 100%);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--font-body);
+  background:
+    radial-gradient(1200px 500px at 90% -10%, rgba(37,99,201,.10), transparent 60%),
+    radial-gradient(800px 400px at -10% 110%, rgba(199,126,46,.08), transparent 55%),
+    var(--bg-canvas);
+  color:var(--fg-primary);
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+}
+/* ===== 应用骨架：顶栏 + 侧栏 + 主区 ===== */
+.appbar{
+  position:sticky;top:0;z-index:50;
+  display:flex;align-items:center;gap:16px;
+  padding:0 24px;height:60px;
+  background:rgba(255,255,255,.82);
+  backdrop-filter:blur(14px) saturate(1.1);
+  -webkit-backdrop-filter:blur(14px) saturate(1.1);
+  border-bottom:1px solid var(--border-subtle);
+}
+.appbar .brand{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:650;white-space:nowrap}
+.appbar .brand .brand-txt{display:flex;flex-direction:column;line-height:1.15}
+.appbar .brand .brand-txt .bn{font-size:15.5px;font-weight:700;letter-spacing:.3px}
+.appbar .brand .brand-txt .bs{font-size:10.5px;font-weight:500;color:var(--fg-muted);letter-spacing:1px;margin-top:2px}
+.appbar .logo{
+  width:36px;height:36px;border-radius:10px;flex:none;
+  background:var(--brand-grad);
+  color:#fff;display:grid;place-items:center;
+  box-shadow:0 2px 8px var(--brand-glow);
+  position:relative;overflow:hidden;
+}
+.appbar .logo svg{width:20px;height:20px}
+.appbar .logo::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.28),transparent 55%);pointer-events:none}
+.appbar .search{
+  flex:1;max-width:380px;position:relative;
+}
+.appbar .search input{
+  width:100%;padding:8px 12px 8px 34px;font-size:13px;
+  border:1px solid var(--border-subtle);border-radius:999px;
+  background:var(--bg-subtle);color:var(--fg-primary);
+}
+.appbar .search input:focus{outline:none;border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px var(--accent-soft)}
+.appbar .search .ico{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--fg-muted);font-size:13px}
+.appbar .spacer{flex:1}
+.appbar .iconbtn{
+  width:36px;height:36px;border-radius:10px;border:1px solid var(--border-subtle);
+  background:var(--bg-raised);color:var(--fg-secondary);display:grid;place-items:center;
+  cursor:pointer;font-size:15px;transition:all .15s ease;
+}
+.appbar .iconbtn:hover{border-color:var(--border-default);background:var(--bg-subtle)}
+.appbar .avatar{
+  width:34px;height:34px;border-radius:50%;flex:none;cursor:pointer;
+  background:linear-gradient(135deg,var(--accent2),#E09B4D);color:#fff;
+  display:grid;place-items:center;font-size:13px;font-weight:600;
+  box-shadow:0 2px 6px rgba(199,126,46,.3);
+}
+.shell{display:flex;max-width:1280px;margin:0 auto;padding:20px 24px;gap:20px;align-items:flex-start}
+.sidebar{
+  position:sticky;top:80px;flex:none;width:208px;
+  display:flex;flex-direction:column;gap:2px;
+}
+.sidebar .nav-label{font-size:11px;color:var(--fg-muted);padding:12px 12px 6px;letter-spacing:.8px}
+.sidebar .nav{
+  display:flex;align-items:center;gap:10px;padding:9px 12px;
+  border-radius:var(--radius-md);cursor:pointer;font-size:13.5px;color:var(--fg-secondary);
+  border:1px solid transparent;transition:all .15s ease;
+}
+.sidebar .nav:hover{background:var(--bg-subtle);color:var(--fg-primary)}
+.sidebar .nav.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.sidebar .nav .n-ico{width:18px;text-align:center;font-size:15px;flex:none}
+.sidebar .nav .n-badge{margin-left:auto;font-size:11px;background:var(--accent2);color:#fff;border-radius:999px;padding:1px 7px;font-weight:600}
+.main{flex:1;min-width:0}
+.wrap{max-width:780px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:20px;gap:8px;flex-wrap:wrap}
+h1{font-size:21px;font-weight:650;letter-spacing:.2px}
+header span,.sub,.note{font-size:12.5px;color:var(--fg-muted)}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.steps button{
+  flex:1;min-width:112px;padding:9px 4px;font-size:13px;
+  border:1px solid var(--border-default);background:var(--bg-raised);
+  border-radius:var(--radius-md);cursor:pointer;color:var(--fg-secondary);
+  transition:border-color .15s ease,color .15s ease,background .15s ease,transform .05s ease;
+}
+.steps button:hover{border-color:var(--border-strong);color:var(--fg-primary)}
+.steps button:active{transform:translateY(1px)}
+.steps button:focus-visible{outline:2px solid var(--border-strong);outline-offset:2px}
+.steps button.on{background:var(--accent);color:var(--fg-on-accent);border-color:var(--accent);font-weight:600}
+.card{
+  background:rgba(255,255,255,.72);
+  backdrop-filter:blur(12px) saturate(1.05);
+  -webkit-backdrop-filter:blur(12px) saturate(1.05);
+  border:1px solid var(--border-subtle);
+  border-radius:var(--radius-lg);
+  padding:24px;
+  margin-bottom:16px;
+  box-shadow:var(--shadow-panel);
+}
+.card h2{font-size:17px;font-weight:650;margin-bottom:4px;letter-spacing:.2px}
+.sub{margin-bottom:16px}
+label{font-size:13px;color:var(--fg-secondary);display:block;margin:12px 0 5px;font-weight:500}
+input,select{
+  width:100%;padding:9px 12px;font-size:14px;
+  border:1px solid var(--border-default);border-radius:var(--radius-md);
+  background:var(--bg-raised);color:var(--fg-primary);
+  transition:border-color .15s ease,box-shadow .15s ease;
+}
+input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.btn{
+  padding:10px 20px;font-size:14px;font-weight:550;
+  border:1px solid var(--accent);background:var(--accent);color:var(--fg-on-accent);
+  border-radius:var(--radius-md);cursor:pointer;margin-top:16px;
+  transition:background .15s ease,border-color .15s ease,transform .05s ease;
+}
+.btn:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.btn:active{transform:translateY(1px);background:var(--accent-active)}
+.btn:focus-visible{outline:2px solid var(--border-strong);outline-offset:2px}
+.btn.ghost{background:var(--bg-raised);color:var(--fg-primary);border-color:var(--border-default)}
+.btn.ghost:hover{border-color:var(--border-strong);background:var(--bg-subtle)}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--border-subtle);vertical-align:top}
+th{color:var(--fg-muted);font-size:12px;font-weight:600;letter-spacing:.2px}
+.tag{display:inline-block;font-size:12px;padding:2px 10px;border-radius:999px;white-space:nowrap;font-weight:500}
+.ok{background:var(--status-success-bg);color:var(--status-success)}
+.bad{background:var(--status-danger-bg);color:var(--status-danger)}
+.warn{background:var(--status-warning-bg);color:var(--status-warning)}
+.muted{background:var(--bg-subtle);color:var(--fg-secondary)}
+.client{
+  display:flex;justify-content:space-between;gap:8px;
+  border:1px solid var(--border-subtle);border-radius:var(--radius-md);
+  padding:13px 14px;margin-bottom:8px;cursor:pointer;
+  transition:border-color .15s ease,box-shadow .15s ease,background .15s ease;
+}
+.client:hover{border-color:var(--border-default);box-shadow:var(--shadow-panel)}
+.client:focus-visible{outline:2px solid var(--border-strong);outline-offset:2px}
+.client.sel{border:2px solid var(--accent);background:var(--bg-raised)}
+.client small{display:block;font-size:12px;color:var(--fg-muted);margin-top:2px}
+.metric{background:var(--bg-raised);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:15px 16px}
+.metric .k{font-size:12px;color:var(--fg-muted)}
+.metric .v{font-size:24px;font-weight:650;color:var(--fg-primary);margin-top:3px;font-variant-numeric:tabular-nums}
+.checkline{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--border-subtle);font-size:13px}
+.checkline input{width:auto}
+.checkline span{flex:1}
+.banner{font-size:13px;padding:11px 14px;border-radius:var(--radius-md);margin:10px 0;background:var(--status-info-bg);color:var(--status-info);border-left:3px solid var(--status-info)}
+.result{margin-top:14px;padding:14px 16px;border-radius:var(--radius-md);background:var(--bg-surface);border:1px solid var(--border-subtle)}
+.csvbox{margin:10px 0 14px;padding:14px 16px;border:1px dashed var(--border-default);border-radius:var(--radius-md);background:var(--bg-surface);font-size:13px}
+.csvbox input[type=file]{border:0;padding:4px 0;background:transparent;font-size:12px}
+/* ===== 概览页 ===== */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.stat{
+  background:var(--bg-raised);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);
+  padding:16px;box-shadow:var(--shadow-panel);position:relative;overflow:hidden;
+}
+.stat .s-ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:16px;margin-bottom:10px}
+.stat.blue .s-ico{background:var(--accent-soft);color:var(--accent)}
+.stat.orange .s-ico{background:var(--accent2-soft);color:var(--accent2)}
+.stat.green .s-ico{background:var(--status-success-bg);color:var(--status-success)}
+.stat.gray .s-ico{background:var(--bg-subtle);color:var(--fg-secondary)}
+.stat .s-k{font-size:12px;color:var(--fg-muted)}
+.stat .s-v{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+.stat .s-d{font-size:11.5px;color:var(--fg-muted);margin-top:4px}
+.stat .s-trend{position:absolute;top:16px;right:14px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px}
+.stat .s-trend.up{background:var(--status-success-bg);color:var(--status-success)}
+.stat .s-trend.flat{background:var(--bg-subtle);color:var(--fg-secondary)}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.quick-card{
+  background:var(--bg-raised);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);
+  padding:16px;box-shadow:var(--shadow-panel);cursor:pointer;transition:all .15s ease;
+}
+.quick-card:hover{border-color:var(--accent);box-shadow:var(--shadow-strong);transform:translateY(-2px)}
+.quick-card .q-title{font-size:14px;font-weight:650;display:flex;align-items:center;gap:8px}
+.quick-card .q-title .n-ico{color:var(--accent)}
+.quick-card .q-desc{font-size:12.5px;color:var(--fg-muted);margin-top:5px}
+.section-title{font-size:15px;font-weight:650;margin:20px 0 10px;display:flex;align-items:center;gap:8px}
+.section-title::before{content:'';width:3px;height:16px;border-radius:2px;background:var(--accent)}
+/* ===== 图标体系（内联 SVG，统一 1.5px 线性风格） ===== */
+.ico-svg{width:18px;height:18px;flex:none;display:inline-block;vertical-align:-3px}
+.ico-svg.stroke{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.n-ico{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;flex:none;color:inherit}
+.n-ico svg{width:18px;height:18px}
+/* ===== 图形化元素 ===== */
+/* 进度环（概览统计卡右上角） */
+.ring{position:absolute;top:14px;right:14px}
+.ring circle{fill:none;stroke-width:5;stroke-linecap:round}
+.ring .bg{stroke:var(--bg-subtle)}
+.ring .fg{stroke:var(--accent);transform:rotate(-90deg);transform-origin:center;transition:stroke-dashoffset .6s ease}
+.ring .fg.orange{stroke:var(--accent2)}
+.ring .fg.green{stroke:var(--status-success)}
+/* 迷你柱状图（概览卡片 / 流水趋势） */
+.spark{display:flex;align-items:flex-end;gap:3px;height:44px;margin-top:8px}
+.spark i{flex:1;border-radius:3px 3px 1px 1px;background:linear-gradient(180deg,var(--accent),var(--accent-hover));min-height:3px;opacity:.85}
+.spark i.hi{background:linear-gradient(180deg,var(--accent2),#E09B4D)}
+.spark i.lo{opacity:.4}
+/* 空状态插画 */
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:36px 20px;text-align:center}
+.empty svg{margin-bottom:12px}
+.empty .e-title{font-size:14px;font-weight:600;color:var(--fg-secondary)}
+.empty .e-desc{font-size:12.5px;color:var(--fg-muted);margin-top:4px;max-width:320px}
+/* 步骤条编号徽标 */
+.steps button{position:relative}
+/* 快速入口图标底 */
+.quick-card .q-ico{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none;margin-bottom:10px}
+.quick-card .q-ico svg{width:20px;height:20px}
+.quick-card.blue .q-ico{background:var(--accent-soft);color:var(--accent)}
+.quick-card.orange .q-ico{background:var(--accent2-soft);color:var(--accent2)}
+.quick-card.green .q-ico{background:var(--status-success-bg);color:var(--status-success)}
+.quick-card.gray .q-ico{background:var(--bg-subtle);color:var(--fg-secondary)}
+/* 客户头像（图形化首字） */
+.avatar-chip{width:36px;height:36px;border-radius:10px;flex:none;display:grid;place-items:center;font-size:14px;font-weight:650;color:#fff}
+.client{display:flex;align-items:center;gap:12px}
+.client .c-body{flex:1;min-width:0}
+/* 指标卡升级：图标 + 图形 */
+.metric{position:relative;overflow:hidden;padding:16px}
+.metric .m-ico{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;margin-bottom:10px}
+.metric .m-ico svg{width:16px;height:16px}
+.metric.blue .m-ico{background:var(--accent-soft);color:var(--accent)}
+.metric.orange .m-ico{background:var(--accent2-soft);color:var(--accent2)}
+.metric.green .m-ico{background:var(--status-success-bg);color:var(--status-success)}
+/* ===== 产品规则库页 ===== */
+.filterbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.filterbar .chip{
+  padding:6px 14px;font-size:12.5px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--border-default);background:var(--bg-raised);color:var(--fg-secondary);
+  transition:all .15s ease;font-weight:500;
+}
+.filterbar .chip:hover{border-color:var(--border-strong);color:var(--fg-primary)}
+.filterbar .chip.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.p-group-title{font-size:13px;font-weight:650;color:var(--fg-muted);margin:18px 0 8px;display:flex;align-items:center;gap:8px;letter-spacing:.3px}
+.p-group-title .cnt{font-size:11px;background:var(--bg-subtle);color:var(--fg-secondary);border-radius:999px;padding:1px 8px;font-weight:600}
+.p-card{
+  background:var(--bg-raised);border:1px solid var(--border-subtle);border-radius:var(--radius-md);
+  padding:16px;margin-bottom:10px;cursor:pointer;transition:all .15s ease;
+}
+.p-card:hover{border-color:var(--accent);box-shadow:var(--shadow-panel)}
+.p-card .p-head{display:flex;align-items:flex-start;gap:10px}
+.p-card .p-name{font-size:14px;font-weight:650;flex:1}
+.p-card .p-inst{font-size:12px;color:var(--fg-muted);margin-top:2px}
+.p-card .p-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.p-card .p-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border-subtle)}
+.p-card .p-meta .pm{font-size:11.5px;color:var(--fg-muted)}
+.p-card .p-meta .pm b{display:block;font-size:13px;color:var(--fg-primary);font-weight:650;margin-top:2px}
+.p-type-ico{width:34px;height:34px;border-radius:9px;flex:none;display:grid;place-items:center}
+.p-type-ico svg{width:18px;height:18px}
+.p-type-ico.mort{background:var(--accent-soft);color:var(--accent)}
+.p-type-ico.guar{background:var(--accent2-soft);color:var(--accent2)}
+.p-type-ico.cred{background:var(--status-success-bg);color:var(--status-success)}
+/* ===== 搜索下拉 ===== */
+.search-drop{
+  position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:60;
+  background:var(--bg-raised);border:1px solid var(--border-subtle);border-radius:var(--radius-md);
+  box-shadow:var(--shadow-strong);overflow:hidden;
+}
+.search-drop .sd-item{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;font-size:13px;border-bottom:1px solid var(--border-subtle)}
+.search-drop .sd-item:last-child{border-bottom:0}
+.search-drop .sd-item:hover{background:var(--bg-subtle)}
+.search-drop .sd-item .sd-t{font-size:11px;color:var(--fg-muted);margin-left:auto}
+.search-drop .sd-empty{padding:14px 12px;font-size:12.5px;color:var(--fg-muted);text-align:center}
+/* ===== 弹出层 ===== */
+.popover{
+  position:fixed;top:64px;right:24px;z-index:70;width:320px;max-width:calc(100vw - 24px);
+  background:var(--bg-raised);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-strong);overflow:hidden;animation:popIn .18s ease;
+}
+@keyframes popIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.popover .pop-head{padding:12px 16px;font-size:14px;font-weight:650;border-bottom:1px solid var(--border-subtle)}
+.popover .pop-item{display:flex;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border-subtle);font-size:13px;align-items:flex-start}
+.popover .pop-item:last-of-type{border-bottom:0}
+.popover .pop-item b{display:block;font-size:13px}
+.popover .pop-sub{font-size:12px;color:var(--fg-muted);margin-top:2px}
+.popover .pop-ico{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none}
+.popover .pop-ico svg{width:16px;height:16px}
+.pop-ico.warn{background:var(--status-warning-bg);color:var(--status-warning)}
+.pop-ico.info{background:var(--status-info-bg);color:var(--status-info)}
+.pop-ico.ok{background:var(--status-success-bg);color:var(--status-success)}
+.popover .pop-foot{padding:10px 16px;font-size:11.5px;color:var(--fg-muted);background:var(--bg-surface)}
+/* ===== 紧凑模式 ===== */
+body.compact .card{padding:16px}
+body.compact .stat{padding:12px}
+body.compact .p-card{padding:12px}
+body.compact .metric{padding:12px}
+/* ===== 等宽数字开关 ===== */
+body.no-tabnum .metric .v,body.no-tabnum .stat .s-v,body.no-tabnum td{font-variant-numeric:normal}
+@media(max-width:600px){body{padding:16px 12px}.grid2,.grid3{grid-template-columns:1fr}.steps button{min-width:30%}.stats{grid-template-columns:1fr 1fr}.quick{grid-template-columns:1fr}.shell{flex-direction:column}.sidebar{position:static;width:100%;flex-direction:row;flex-wrap:wrap}}
+@media print{body{background:#fff;padding:0}.appbar,.sidebar,.steps,.btn,header span,[data-flow],[data-p="0"],[data-p="1"],[data-p="2"],[data-p="3"],[data-p="home"],[data-p="prod"],[data-p="settings"],.popover{display:none}.card{border:0;box-shadow:none}.card{background:#fff}.shell{padding:0}.main{width:100%}[data-p="4"]{display:block}}
+</style>
+</head>
+<body>
+<!-- SVG 图标符号库 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 24 24"><path class="stroke" d="M3 10.5 12 3l9 7.5"/><path class="stroke" d="M5 9.5V21h14V9.5"/><path class="stroke" d="M9.5 21v-6h5v6"/></symbol>
+    <symbol id="i-client" viewBox="0 0 24 24"><circle class="stroke" cx="12" cy="8" r="3.2"/><path class="stroke" d="M5 20c0-3.3 3.1-5.5 7-5.5s7 2.2 7 5.5"/></symbol>
+    <symbol id="i-product" viewBox="0 0 24 24"><path class="stroke" d="M4 7.5 12 3l8 4.5-8 4.5z"/><path class="stroke" d="M4 7.5V16l8 4.5 8-4.5V7.5"/><path class="stroke" d="M12 12v8.5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><rect class="stroke" x="3.5" y="3.5" width="17" height="17" rx="3"/><path class="stroke" d="m8 12 2.6 2.6L16 9.4"/></symbol>
+    <symbol id="i-flow" viewBox="0 0 24 24"><path class="stroke" d="M3 17c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 3 2"/><path class="stroke" d="M3 7c2.5 0 2.5 2 5 2s2.5-2 5-2 2.5 2 5 2 2.5-2 3-2"/></symbol>
+    <symbol id="i-report" viewBox="0 0 24 24"><rect class="stroke" x="5" y="3.5" width="14" height="17" rx="2"/><path class="stroke" d="M8.5 8h7M8.5 12h7M8.5 16h4"/></symbol>
+    <symbol id="i-rules" viewBox="0 0 24 24"><circle class="stroke" cx="12" cy="12" r="3.2"/><path class="stroke" d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/></symbol>
+    <symbol id="i-data" viewBox="0 0 24 24"><ellipse class="stroke" cx="12" cy="5.5" rx="7.5" ry="2.8"/><path class="stroke" d="M4.5 5.5v6c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-6"/><path class="stroke" d="M4.5 11.5v6c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-6"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle class="stroke" cx="12" cy="12" r="3"/><path class="stroke" d="M12 2.5v2.8M12 18.7v2.8M2.5 12h2.8M18.7 12h2.8M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle class="stroke" cx="11" cy="11" r="6.5"/><path class="stroke" d="m20 20-4.2-4.2"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle class="stroke" cx="12" cy="12" r="8.5"/><path class="stroke" d="M9.5 9.2a2.6 2.6 0 0 1 5.1.7c0 1.7-2.6 2-2.6 3.5"/><circle class="stroke" cx="12" cy="17" r=".4"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path class="stroke" d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2H4.5z"/><path class="stroke" d="M10 20a2 2 0 0 0 4 0"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path class="stroke" d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-trendup" viewBox="0 0 24 24"><path class="stroke" d="M3 17l6-6 4 4 7-7"/><path class="stroke" d="M15 8h5v5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path class="stroke" d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-brand" viewBox="0 0 24 24"><path fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M12 3.2 4.5 7v10L12 20.8 19.5 17V7z"/><path fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M12 3.2 8 5.3v5.2l4 2.1 4-2.1V5.3z"/><path fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M12 12.6V20.8"/></symbol>
+  </defs>
+</svg>
+<!-- 顶部应用栏 -->
+<div class="appbar">
+  <div class="brand">
+    <span class="logo"><svg viewBox="0 0 24 24"><use href="#i-brand"/></svg></span>
+    <span class="brand-txt">
+      <span class="bn">掌柜贷</span>
+      <span class="bs">贷前预审 · 工作台</span>
+    </span>
+  </div>
+  <div class="search">
+    <span class="ico"><svg class="ico-svg stroke" width="14" height="14" viewBox="0 0 24 24"><use href="#i-search"/></svg></span>
+    <input type="text" id="globalSearch" placeholder="搜索客户、产品或材料…" aria-label="搜索" autocomplete="off" oninput="onSearch(this.value)" onfocus="onSearch(this.value)" onblur="setTimeout(()=>hideSearch(),150)">
+    <div class="search-drop" id="searchDrop"></div>
+  </div>
+  <div class="spacer"></div>
+  <button class="iconbtn" title="帮助中心" aria-label="帮助中心" onclick="showHelp()"><svg class="ico-svg stroke" viewBox="0 0 24 24"><use href="#i-help"/></svg></button>
+  <button class="iconbtn" title="消息通知" aria-label="消息通知" onclick="toggleNotif()"><svg class="ico-svg stroke" viewBox="0 0 24 24"><use href="#i-bell"/></svg></button>
+  <div class="avatar" title="代账账号" onclick="showSettings()">代</div>
+</div>
+
+<div class="shell">
+  <!-- 左侧导航 -->
+  <nav class="sidebar" aria-label="主导航">
+    <div class="nav-label">工作台</div>
+    <div class="nav on" data-nav="home" onclick="goHome()"><span class="n-ico"><svg class="ico-svg stroke" viewBox="0 0 24 24"><use href="#i-home"/></svg></span>概览</div>
+    <div class="nav" data-nav="0" onclick="go(0)"><span class="n-ico"><svg class="ico-svg stroke" viewBox="0 0 24 24"><use href="#i-client"/></svg></span>客户列表</div>
+    <div class="nav" data-nav="1" onclick="go(1)"><span class="n-ico"><svg class="ico-svg stroke" viewBox="0 0 24 24"><use href="#i-product"/></svg></span>匹配产品</div>
+    <div class="nav" data-nav="2" onclick="go(2)"><span class="n-ico"><svg class="ico-svg stroke" viewBox="0 0 24 24"><use href="#i-check"/></svg></span>录入与核对</div>
+    <div class="nav" data-nav="3" onclick="go(3)"><span class="n-ico"><svg class="ico-svg stroke" viewBox="0 0 24 24"><use href="#i-flow"/></svg></span>流水健康度</div>
+    <div class="nav" data-nav="4" onclick="go(4)"><span class="n-ico"><svg class="ico-svg stroke" viewBox="0 0 24 24"><use href="#i-report"/></svg></span>导出报告</div>
+    <div class="nav-label">规则与数据</div>
+    <div class="nav" data-nav="prod" onclick="showView('prod')"><span class="n-ico"><svg class="ico-svg stroke" viewBox="0 0 24 24"><use href="#i-rules"/></svg></span>产品规则库<span class="n-badge">8</span></div>
+    <div class="nav" data-nav="mock" onclick="go(3)"><span class="n-ico"><svg class="ico-svg stroke" viewBox="0 0 24 24"><use href="#i-data"/></svg></span>流水数据<span class="n-badge">Mock</span></div>
+    <div class="nav-label">账户</div>
+    <div class="nav" data-nav="settings" onclick="showView('settings')"><span class="n-ico"><svg class="ico-svg stroke" viewBox="0 0 24 24"><use href="#i-settings"/></svg></span>设置</div>
+  </nav>
+
+  <!-- 主内容区 -->
+  <div class="main">
+  <div class="wrap">
+
+  <!-- 概览页 -->
+  <section data-p="home">
+    <div class="stats" id="homeStats"></div>
+
+    <div class="section-title">快速开始</div>
+    <div class="quick">
+      <div class="quick-card blue" onclick="go(0)"><div class="q-ico"><svg class="ico-svg stroke" viewBox="0 0 24 24"><use href="#i-plus"/></svg></div><div class="q-title">新建预审任务</div><div class="q-desc">选一家客户，载入其档案与默认产品，开始材料核对。</div></div>
+      <div class="quick-card orange" onclick="go(1)"><div class="q-ico"><svg class="ico-svg stroke" viewBox="0 0 24 24"><use href="#i-rules"/></svg></div><div class="q-title">浏览产品规则库</div><div class="q-desc">8 款公开小微融资产品，按担保方式与材料复杂度对比。</div></div>
+      <div class="quick-card green" onclick="go(3)"><div class="q-ico"><svg class="ico-svg stroke" viewBox="0 0 24 24"><use href="#i-flow"/></svg></div><div class="q-title">查看流水健康度</div><div class="q-desc">近 6 个月经营流水，生成三项描述性现金流指标。</div></div>
+      <div class="quick-card gray" onclick="go(4)"><div class="q-ico"><svg class="ico-svg stroke" viewBox="0 0 24 24"><use href="#i-report"/></svg></div><div class="q-title">导出融资准备报告</div><div class="q-desc">生成可打印的报告，交付银行客户经理或客户。</div></div>
+    </div>
+
+    <div class="section-title">最近客户</div>
+    <div class="card">
+      <div id="homeClientList"></div>
+    </div>
+  </section>
+
+  <!-- 产品规则库（独立页） -->
+  <section data-p="prod" hidden>
+    <header style="margin-top:0">
+      <h1>产品规则库</h1>
+      <span>8 款公开小微融资产品 · 规则快照 2026-12-09 · 对齐附录 A v1.1</span>
+    </header>
+    <div class="card">
+      <div class="filterbar" id="ruleFilter">
+        <button class="chip on" data-f="all" onclick="setRuleFilter('all')">全部</button>
+        <button class="chip" data-f="房产抵押" onclick="setRuleFilter('房产抵押')">房产抵押</button>
+        <button class="chip" data-f="政府性融资担保" onclick="setRuleFilter('政府性融资担保')">政府性融资担保</button>
+        <button class="chip" data-f="纯信用" onclick="setRuleFilter('纯信用')">纯信用</button>
+      </div>
+      <div id="ruleLib"></div>
+      <p class="note" style="margin-top:12px">规则快照仅作课程 Demo 演示，不代表全国统一授信标准；银行政策以当地分行最新公告为准。</p>
+    </div>
+  </section>
+
+  <!-- 设置页 -->
+  <section data-p="settings" hidden>
+    <header style="margin-top:0">
+      <h1>设置</h1>
+      <span>账户与工作台偏好 · 本页为演示版</span>
+    </header>
+    <div class="card">
+      <h2>代账账户</h2>
+      <p class="sub">当前登录：代账专员 · 深圳代账服务中心</p>
+      <div class="grid2">
+        <div><label>机构名称</label><input value="深圳代账服务中心" readonly></div>
+        <div><label>服务区域</label><input value="广东省深圳市" readonly></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>工作台偏好</h2>
+      <p class="sub">演示用设置项，切换后即时生效</p>
+      <label class="checkline" style="border:0;padding:0"><input type="checkbox" id="setTight" onchange="toggleTight(this.checked)"><span style="flex:1">紧凑模式（减少卡片留白）</span></label>
+      <label class="checkline" style="border:0;padding:0"><input type="checkbox" id="setNum" onchange="toggleNum(this.checked)" checked><span style="flex:1">表格数字等宽对齐</span></label>
+    </div>
+    <div class="card">
+      <h2>关于</h2>
+      <p class="sub">掌柜贷 · 贷前预审工作台 ｜ Demo v2.4</p>
+      <p class="note">单机 HTML，无网络请求，数据不上传。规则快照 2026-12-09。仅作 FIN6127 课程演示。</p>
+    </div>
+  </section>
+
+  <header style="margin-top:4px" data-flow>
+    <h1>预审流程</h1>
+    <span>可运行 Demo v2.4 · 对齐 3.1 正文与附录 A v1.1 · 教学演示</span>
+  </header>
+
+  <div class="steps" id="stepbar" data-flow>
+    <button data-s="0" class="on" onclick="go(0)">1 · 选客户</button>
+    <button data-s="1" onclick="go(1)">2 · 匹配产品</button>
+    <button data-s="2" onclick="go(2)">3 · 录入与核对</button>
+    <button data-s="3" onclick="go(3)">4 · 流水健康度</button>
+    <button data-s="4" onclick="go(4)">5 · 导出报告</button>
+  </div>
+
+  <!-- P1 选客户 -->
+  <section class="card" data-p="0">
+    <h2>客户列表</h2>
+    <p class="sub">代账人员视角：一个账户服务多家小微客户。选中客户后，系统自动载入该客户的 Mock 档案与默认产品。</p>
+    <div id="clientList"></div>
+    <button class="btn" onclick="go(1)">下一步：匹配产品</button>
+  </section>
+
+  <!-- P2 匹配产品 -->
+  <section class="card" data-p="1" hidden>
+    <h2>匹配产品</h2>
+    <p class="sub">切换产品后，材料包和公开准入条件随之更新。本工具只做材料核对与现金流体检，不预测能否获批。</p>
+    <div class="banner" id="clientBanner"></div>
+    <label>目标产品（规则库共 8 个，按材料复杂度降序排列）</label>
+    <select id="productSel" onchange="selectProduct()"></select>
+    <div id="productInfo" class="note" style="margin-top:8px"></div>
+    <div id="productDiff" class="banner" style="display:none;margin-top:10px"></div>
+    <div class="btnrow">
+      <button class="btn ghost" onclick="go(0)">上一步</button>
+      <button class="btn" onclick="go(2)">下一步：录入与核对</button>
+    </div>
+  </section>
+
+  <!-- P3 录入与核对 -->
+  <section class="card" data-p="2" hidden>
+    <h2>录入与核对</h2>
+    <p class="sub">带 * 为必填；标「待人工确认」的项目请按实际填写，不要替银行下结论。现金流三个指标在下一步算，不在这里。</p>
+    <label style="margin-top:16px;font-weight:600;color:var(--fg-primary)">跨材料一致性（三项字段，各取两个来源）</label>
+    <div class="grid2">
+      <div><label>企业名称（营业执照）*</label><input id="nameLic"></div>
+      <div><label>企业名称（购销合同）*</label><input id="nameCon"></div>
+      <div><label>统一社会信用代码（营业执照）*</label><input id="usccLic"></div>
+      <div><label>统一社会信用代码（纳税申报表）*</label><input id="usccTax"></div>
+      <div><label>法定代表人（营业执照）*</label><input id="legalLic"></div>
+      <div><label>法定代表人（购销合同）*</label><input id="legalContract"></div>
+    </div>
+    <label style="margin-top:16px;font-weight:600;color:var(--fg-primary)">企业与经营信息</label>
+    <div class="grid2">
+      <div><label>成立日期 *</label><input id="foundDate" type="date"></div>
+      <div><label>申请金额（万元）*</label><input id="amount" type="number" min="0"></div>
+      <div><label>企业主年龄 *</label><input id="ownerAge" type="number" min="18" max="80"></div>
+      <div>
+        <label>所属行业 *</label>
+        <select id="industry">
+          <option>餐饮业</option>
+          <option>零售业</option>
+          <option>房地产业</option>
+          <option>金融业</option>
+        </select>
+      </div>
+      <div>
+        <label>纳税信用等级</label>
+        <select id="taxGrade">
+          <option>A</option><option>B</option><option>M</option><option>C</option><option>D</option>
+        </select>
+      </div>
+      <div><label>近 12 个月纳税总额（元）</label><input id="taxTotal" type="number" min="0"></div>
+      <div><label>他行授信家数</label><input id="bankCount" type="number" min="0"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:8px;flex-wrap:wrap"><label style="margin:0;font-weight:600;color:var(--fg-primary)">材料包（勾选您手上已有的材料，未勾选即列入缺失清单）</label><span id="matQuickBtns" style="display:inline-flex;gap:6px"><button type="button" class="btn ghost" style="margin:0;padding:4px 10px;font-size:12px" onclick="checkAllMat(true)">全选已备</button><button type="button" class="btn ghost" style="margin:0;padding:4px 10px;font-size:12px" onclick="checkAllMat(false)">清空勾选</button></span></div>
+    <div id="matList"></div>
+    <div class="btnrow">
+      <button class="btn ghost" onclick="go(1)">上一步</button>
+      <button class="btn" onclick="runCheck()">运行核对</button>
+    </div>
+    <div id="checkResult"></div>
+    <button class="btn" onclick="go(3)">下一步：流水健康度</button>
+  </section>
+
+  <!-- P4 流水健康度 -->
+  <section class="card" data-p="3" hidden>
+    <h2>流水健康度</h2>
+    <p class="sub">近 6 个月经营流水模拟值；支持导入 <code>mock/cashflow_*.csv</code> 本地覆盖（无网络上传）。</p>
+    <div class="csvbox">
+      <b>可选：导入月度流水 CSV（纯本地解析）</b>
+      <input type="file" id="csvFileInput" accept=".csv" onchange="handleCsvUpload(event)">
+      <div id="csvStatus" class="note">当前使用所选客户的内置 Mock 流水数据。</div>
+    </div>
+    <div id="flowInputs" class="grid2"></div>
+    <div class="grid2">
+      <div><label>期末现金余额（万元）</label><input id="cashBal" type="number" step="0.1"></div>
+      <div><label>月均固定支出（万元）</label><input id="fixedCost" type="number" step="0.1"></div>
+    </div>
+    <div class="btnrow">
+      <button class="btn ghost" onclick="go(2)">上一步</button>
+      <button class="btn" onclick="calcFlow()">重新计算</button>
+      <button class="btn" onclick="makeReport();go(4)">生成报告</button>
+    </div>
+    <div id="flowResult"></div>
+    <p class="note" style="margin-top:10px">这些指标仅描述现金流，不是信用评分，不预测违约，也不输出贷款额度。现金支撑月数是您交给客户的增值结论，不是给老板看的仪表盘。</p>
+  </section>
+
+  <!-- P5 导出报告 -->
+  <section class="card" data-p="4" hidden>
+    <h2>融资准备报告</h2>
+    <p class="sub" id="reportMeta"></p>
+    <div id="report"></div>
+    <div class="btnrow">
+      <button class="btn ghost" onclick="go(3)">返回修改</button>
+      <button class="btn" onclick="window.print()">打印 / 另存为 PDF</button>
+    </div>
+    <p class="note" style="margin-top:8px">点击打印 / 另存为 PDF，可直接交给银行客户经理，也可作为增值报告交给客户。第六节免责声明不得删除。</p>
+  </section>
+
+  <p class="note">单机 HTML · 无网络请求 · 数据不上传 · 规则快照 2026-12-09 · 银行政策以当地分行最新公告为准</p>
+  </div><!-- /wrap -->
+  </div><!-- /main -->
+</div><!-- /shell -->
+
+<!-- 通知弹出层 -->
+<div class="popover" id="notifPop" hidden>
+  <div class="pop-head">消息通知</div>
+  <div class="pop-item"><div class="pop-ico warn"><svg class="ico-svg stroke" viewBox="0 0 24 24"><use href="#i-check"/></svg></div><div><b>张记餐饮 · 材料待核对</b><div class="pop-sub">抵押 e 贷，尚有 1 项材料未补齐</div></div></div>
+  <div class="pop-item"><div class="pop-ico info"><svg class="ico-svg stroke" viewBox="0 0 24 24"><use href="#i-data"/></svg></div><div><b>李姐便利店 · 待授权税务数据</b><div class="pop-sub">云税贷需线上授权，方可读取纳税信息</div></div></div>
+  <div class="pop-item"><div class="pop-ico ok"><svg class="ico-svg stroke" viewBox="0 0 24 24"><use href="#i-rules"/></svg></div><div><b>规则库更新</b><div class="pop-sub">快照 2026-12-09 已同步至附录 A v1.1</div></div></div>
+  <div class="pop-foot">全部消息仅本地演示，无真实推送</div>
+</div>
+
+<!-- 帮助弹出层 -->
+<div class="popover" id="helpPop" hidden>
+  <div class="pop-head">帮助中心</div>
+  <div class="pop-item"><div class="pop-ico info"><svg class="ico-svg stroke" viewBox="0 0 24 24"><use href="#i-home"/></svg></div><div><b>三步完成一次预审</b><div class="pop-sub">选客户 → 匹配产品 → 录入核对 → 流水体检 → 导出报告</div></div></div>
+  <div class="pop-item"><div class="pop-ico info"><svg class="ico-svg stroke" viewBox="0 0 24 24"><use href="#i-flow"/></svg></div><div><b>流水健康度是什么</b><div class="pop-sub">三项描述性指标，只描述现金流，不打分、不预测违约</div></div></div>
+  <div class="pop-foot">演示环境 · 无客服，遇到问题请联系课程小组</div>
+</div>
+
+<script>
+/**
+ * 8 个公开小微融资产品规则库（快照日期：2026-12-09，对齐附录 A v1.1）
+ * 按材料复杂度降序排列：房产抵押 -> 政府性融资担保 -> 纯信用
+ * 注意：仅作课程 Demo 规则快照，不代表全国统一授信标准。
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory();
+  } else {
+    root.PrecheckProducts = factory();
+  }
+}(typeof self !== 'undefined' ? self : this, function () {
+  const PRODUCTS = [
+    {
+      id: 'abc',
+      name: '农业银行 · 抵押 e 贷',
+      institution: '中国农业银行',
+      type: '房产抵押',
+      mode: '线上申请 + 线下提交',
+      max: 1000,
+      minYears: 1,
+      excludedIndustries: ['房地产业', '金融业'],
+      snapshotDate: '2026-12-09',
+      materials: [
+        '营业执照',
+        '公司章程',
+        '法定代表人身份证明',
+        '企业主身份证',
+        '配偶身份证及婚姻状况证明',
+        '纳税证明',
+        '近 6 个月银行流水',
+        '不动产权证',
+        '房产评估报告',
+        '权属人同意抵押书面证明',
+        '购销合同或采购订单',
+        '贷款用途说明或经营计划'
+      ]
+    },
+    {
+      id: 'ccb_m',
+      name: '建设银行 · 抵押快贷',
+      institution: '中国建设银行',
+      type: '房产抵押',
+      mode: '线上审批 + 线下签约',
+      max: 1000,
+      minYears: 1,
+      excludedIndustries: ['房地产业', '金融业'],
+      snapshotDate: '2026-12-09',
+      materials: [
+        '营业执照',
+        '实际控制人身份证及婚姻证明',
+        '抵押人身份证及婚姻证明',
+        '抵押物产权证',
+        '银行流水',
+        '经营合同',
+        '纳税记录',
+        '其他经营佐证材料'
+      ]
+    },
+    {
+      id: 'ccb_g',
+      name: '建设银行 · 善担贷',
+      institution: '中国建设银行',
+      type: '政府性融资担保（保证）',
+      mode: '线下审核 + 线上支用',
+      max: 500,
+      minYears: 1,
+      excludedIndustries: [],
+      snapshotDate: '2026-12-09',
+      materials: [
+        '营业执照',
+        '公司章程',
+        '近一年结算流水',
+        '近三年财务报表及最新一期',
+        '企业主身份证',
+        '婚姻证明',
+        '社保缴费及工资明细'
+      ]
+    },
+    {
+      id: 'ccb_t',
+      name: '建设银行 · 云税贷',
+      institution: '中国建设银行',
+      type: '纯信用（以税授信）',
+      mode: '全线上授权与申请',
+      max: 500,
+      minYears: 2,
+      excludedIndustries: [],
+      snapshotDate: '2026-12-09',
+      materials: []
+    },
+    {
+      id: 'ccb_c',
+      name: '建设银行 · 信用快贷',
+      institution: '中国建设银行',
+      type: '纯信用',
+      mode: '全线上',
+      max: 500,
+      minYears: 1,
+      excludedIndustries: [],
+      snapshotDate: '2026-12-09',
+      materials: []
+    },
+    {
+      id: 'icbc',
+      name: '工商银行 · 经营快贷',
+      institution: '中国工商银行',
+      type: '纯信用',
+      mode: '全线上',
+      max: 500,
+      minYears: 1,
+      excludedIndustries: [],
+      snapshotDate: '2026-12-09',
+      materials: []
+    },
+    {
+      id: 'webank',
+      name: '微众银行 · 微业贷',
+      institution: '微众银行',
+      type: '纯信用',
+      mode: '全线上',
+      max: 1000,
+      minYears: 2,
+      excludedIndustries: [],
+      snapshotDate: '2026-12-09',
+      materials: []
+    },
+    {
+      id: 'mybank',
+      name: '网商银行 · 网商贷',
+      institution: '网商银行',
+      type: '纯信用',
+      mode: '全线上',
+      max: 300,
+      minYears: 0.5,
+      excludedIndustries: [],
+      snapshotDate: '2026-12-09',
+      materials: []
+    }
+  ];
+
+  const DEFAULT_CLIENTS = [
+    {
+      id: 0,
+      clientCode: 'C001',
+      name: '张记餐饮管理有限公司',
+      meta: '本次申请：抵押 e 贷',
+      status: '材料待核对',
+      defaultProductId: 'abc',
+      consistency: {
+        nameLic: '张记餐饮管理有限公司',
+        nameCon: '张记餐饮管理有限公司',
+        usccLic: '91440300MA5F2A7X',
+        usccTax: '91440300MA5F2A7X',
+        legalLic: '张叁',
+        legalContract: '张三'
+      },
+      profile: {
+        foundDate: '2021-03-02',
+        amount: 80,
+        ownerAge: 43,
+        industry: '餐饮业',
+        taxGrade: 'A',
+        taxTotal: 20000,
+        bankCount: 1
+      },
+      checkedMaterialIndices: [0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11],
+      cashflowSummary: {
+        months: ['2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12'],
+        revenue: [22.0, 16.0, 10.0, 11.0, 17.0, 8.0],
+        netCashflow: [12.0, 9.5, 6.8, 7.2, 8.9, 4.8],
+        cashBal: 34.3,
+        fixedCost: 8.2
+      }
+    },
+    {
+      id: 1,
+      clientCode: 'C002',
+      name: '李姐便利店',
+      meta: '本次申请：云税贷',
+      status: '待授权税务数据',
+      defaultProductId: 'ccb_t',
+      consistency: {
+        nameLic: '深圳市南山区李姐便利店',
+        nameCon: '深圳市南山区李姐便利店',
+        usccLic: '91440300MA5H8K2P',
+        usccTax: '91440300MA5H8K2P',
+        legalLic: '李秀兰',
+        legalContract: '李秀兰'
+      },
+      profile: {
+        foundDate: '2023-05-15',
+        amount: 30,
+        ownerAge: 38,
+        industry: '零售业',
+        taxGrade: 'B',
+        taxTotal: 8600,
+        bankCount: 1
+      },
+      checkedMaterialIndices: [],
+      cashflowSummary: {
+        months: ['2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12'],
+        revenue: [9.2, 9.8, 9.5, 10.1, 9.6, 10.4],
+        netCashflow: [2.1, 2.3, 2.0, 2.4, 2.2, 2.5],
+        cashBal: 15.6,
+        fixedCost: 3.0
+      }
+    },
+    {
+      id: 2,
+      clientCode: 'C003',
+      name: '王记汽修',
+      meta: '尚未匹配产品（建议演练：善担贷）',
+      status: '未开始',
+      defaultProductId: 'ccb_g',
+      consistency: {
+        nameLic: '王记汽车维修服务部',
+        nameCon: '王记汽车维修服务部',
+        usccLic: '91440300MA5J9C1W',
+        usccTax: '91440300MA5J9C1',
+        legalLic: '王建国',
+        legalContract: '王建国'
+      },
+      profile: {
+        foundDate: '2026-03-10',
+        amount: 120,
+        ownerAge: 52,
+        industry: '零售业',
+        taxGrade: 'M',
+        taxTotal: 4200,
+        bankCount: 3
+      },
+      checkedMaterialIndices: [0, 1, 2, 4, 5],
+      cashflowSummary: {
+        months: ['2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12'],
+        revenue: [18.5, 12.0, 14.2, 9.5, 16.8, 11.0],
+        netCashflow: [5.4, 2.8, 3.6, 1.5, 4.9, 2.2],
+        cashBal: 18.0,
+        fixedCost: 6.0
+      }
+    }
+  ];
+
+  return { PRODUCTS, DEFAULT_CLIENTS };
+}));
+
+</script>
+<script>
+/**
+ * 掌柜贷 · 贷前预审规则引擎（纯函数，无副作用，无网络请求）
+ * 严格遵循三条边界：
+ * 1. 仅做材料齐备度、跨材料一致性、公开准入条件核对；
+ * 2. 流水健康度三指标仅为描述性指标，不打分、不预测违约、不输出贷款额度；
+ * 3. 状态词全站统一：符合 / 表面符合 / 不符合 / 待人工确认 / 缺材料（以及 一致 / 不一致）。
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory();
+  } else {
+    root.PrecheckRules = factory();
+  }
+}(typeof self !== 'undefined' ? self : this, function () {
+  const REF_DATE = '2026-12-14';
+
+  function calcOperatingYears(foundDateStr, refDateStr) {
+    if (!foundDateStr) return 0;
+    const ref = new Date(refDateStr || REF_DATE);
+    const found = new Date(foundDateStr);
+    if (isNaN(ref.getTime()) || isNaN(found.getTime())) return 0;
+    const diffYears = (ref - found) / (365.25 * 86400000);
+    return Math.max(0, Math.floor(diffYears * 10) / 10);
+  }
+
+  function checkConsistency(input) {
+    const defs = [
+      { f: '企业名称', a: 'nameLic', b: 'nameCon', la: '营业执照', lb: '购销合同' },
+      { f: '统一社会信用代码', a: 'usccLic', b: 'usccTax', la: '营业执照', lb: '纳税申报表' },
+      { f: '法定代表人姓名', a: 'legalLic', b: 'legalContract', la: '营业执照', lb: '购销合同' }
+    ];
+    return defs.map(d => {
+      const va = String((input && input[d.a]) || '').trim();
+      const vb = String((input && input[d.b]) || '').trim();
+      const same = Boolean(va && vb && va.toUpperCase() === vb.toUpperCase());
+      return {
+        kind: 'consist',
+        item: '一致性 · ' + d.f,
+        tagName: d.f,
+        va,
+        vb,
+        la: d.la,
+        lb: d.lb,
+        detail: `${d.la}「${va}」 / ${d.lb}「${vb}」`,
+        status: same ? '一致' : '不一致',
+        cls: same ? 'ok' : 'bad',
+        note: '系统只发现差异，不判断哪份为真',
+        same
+      };
+    });
+  }
+
+  function checkEligibility(product, profile, refDateStr) {
+    const rows = [];
+    const y = calcOperatingYears(profile.foundDate, refDateStr);
+    const amt = Number(profile.amount);
+    const age = Number(profile.ownerAge);
+
+    rows.push({
+      kind: 'rule',
+      item: '成立年限',
+      detail: `公开演示门槛 ≥${product.minYears} 年；按成立日期推算 ${y} 年`,
+      status: y >= product.minYears ? '符合' : '不符合',
+      cls: y >= product.minYears ? 'ok' : 'bad',
+      note: '实际经营起始时间仍需人工核实'
+    });
+
+    rows.push({
+      kind: 'rule',
+      item: '申请金额',
+      detail: `申请 ${amt} 万；演示产品上限 ${product.max} 万`,
+      status: amt <= product.max ? '符合' : '不符合',
+      cls: amt <= product.max ? 'ok' : 'bad',
+      note: '不代表银行会按申请额批准'
+    });
+
+    rows.push({
+      kind: 'rule',
+      item: '企业主年龄',
+      detail: `录入 ${age || '—'} 岁；公开演示口径 18–65 岁`,
+      status: age >= 18 && age <= 65 ? '符合' : '不符合',
+      cls: age >= 18 && age <= 65 ? 'ok' : 'bad',
+      note: '各产品年龄口径略有差异，须以身份证及当地分行口径为准'
+    });
+
+    const excluded = product.excludedIndustries || [];
+    if (excluded.length && excluded.includes(profile.industry)) {
+      rows.push({
+        kind: 'rule',
+        item: '行业限制',
+        detail: profile.industry,
+        status: '不符合',
+        cls: 'bad',
+        note: '以营业执照经营范围及银行认定为准'
+      });
+    }
+
+    if (product.id === 'ccb_t') {
+      const g = profile.taxGrade;
+      const t = Number(profile.taxTotal);
+      const b = Number(profile.bankCount);
+      rows.push({
+        kind: 'rule',
+        item: '纳税信用等级',
+        detail: `填写值 ${g}；公开范围为 A/B/M`,
+        status: ['A', 'B', 'M'].includes(g) ? '表面符合' : '不符合',
+        cls: ['A', 'B', 'M'].includes(g) ? 'ok' : 'bad',
+        note: '须税务授权核验'
+      });
+      rows.push({
+        kind: 'rule',
+        item: '近 12 个月纳税总额',
+        detail: `${t} 元；演示规则门槛 5000 元`,
+        status: t >= 5000 ? '表面符合' : '不符合',
+        cls: t >= 5000 ? 'ok' : 'bad',
+        note: '部分地区/时期口径不同'
+      });
+      rows.push({
+        kind: 'rule',
+        item: '他行授信家数',
+        detail: `${b} 家；演示规则不超过 2 家`,
+        status: b <= 2 ? '表面符合' : '不符合',
+        cls: b <= 2 ? 'ok' : 'bad',
+        note: '须征信授权核验'
+      });
+    }
+
+    rows.push({
+      kind: 'rule',
+      item: '信用记录与经营真实性',
+      detail: '无公开字段可直接判断',
+      status: '待人工确认',
+      cls: 'warn',
+      note: '征信、贸易背景及实际经营由银行审核'
+    });
+
+    return rows;
+  }
+
+  function checkMaterials(product, checkedSet) {
+    const missingRows = [];
+    if (product.materials && product.materials.length) {
+      product.materials.forEach((m, i) => {
+        if (!checkedSet.has(i)) {
+          missingRows.push({
+            kind: 'missing',
+            item: '缺失材料',
+            detail: m,
+            status: '缺材料',
+            cls: 'bad',
+            note: '补齐后重新勾选'
+          });
+        }
+      });
+    }
+    return missingRows;
+  }
+
+  /**
+   * 计算流水健康度三项描述性指标
+   * - 月均净经营现金流：6 个月净经营现金流算术平均
+   * - 收入波动率：样本标准差(n-1) ÷ 月均收入 × 100
+   * - 现金支撑月数：期末现金余额 ÷ 月均固定支出（分母 <= 0 时返回 NaN，界面显示「—」）
+   */
+  function calcCashflowMetrics(revenues, netCashflows, cashBal, fixedCost) {
+    if (!Array.isArray(revenues) || !Array.isArray(netCashflows) || revenues.length < 2 || revenues.length !== netCashflows.length) {
+      throw new Error('需要至少 2 个月且长度一致的收入与净经营现金流数组');
+    }
+    const r = revenues.map(Number);
+    const n = netCashflows.map(Number);
+    if (r.some(isNaN) || n.some(isNaN)) {
+      throw new Error('收入与净经营现金流必须为有效数字');
+    }
+    const mean = arr => arr.reduce((acc, v) => acc + v, 0) / arr.length;
+    const revMean = mean(r);
+    const netMean = mean(n);
+    const variance = r.reduce((acc, v) => acc + Math.pow(v - revMean, 2), 0) / (r.length - 1);
+    const revStd = Math.sqrt(variance);
+    const volPct = revMean > 0 ? (revStd / revMean) * 100 : 0;
+    const bal = Number(cashBal);
+    const fixed = Number(fixedCost);
+    const runwayMonths = fixed > 0 ? bal / fixed : NaN;
+
+    return {
+      revMean,
+      revStd,
+      netMean,
+      volPct,
+      runwayMonths,
+      display: {
+        netMean: `¥${netMean.toFixed(1)} 万`,
+        volPct: `${volPct.toFixed(0)}%`,
+        runwayMonths: isNaN(runwayMonths) ? '—' : `${runwayMonths.toFixed(1)} 月`
+      }
+    };
+  }
+
+  /**
+   * 解析月度流水 CSV（纯前端本地解析）
+   * 期望表头包含：month, operating_revenue_wan, operating_outflow_wan, net_operating_cashflow_wan
+   */
+  function parseCashflowCsv(csvText) {
+    const lines = String(csvText || '')
+      .replace(/^\uFEFF/, '')
+      .split(/\r?\n/)
+      .map(l => l.trim())
+      .filter(Boolean);
+    if (lines.length < 2) throw new Error('CSV 内容为空或缺少数据行');
+    const headers = lines[0].split(',').map(h => h.trim());
+    const revIdx = headers.indexOf('operating_revenue_wan');
+    const netIdx = headers.indexOf('net_operating_cashflow_wan');
+    const monthIdx = headers.indexOf('month');
+    const flagIdx = headers.indexOf('non_operating_flag');
+    if (revIdx === -1 || netIdx === -1) {
+      throw new Error('CSV 缺少必需列：operating_revenue_wan 或 net_operating_cashflow_wan');
+    }
+    const months = [];
+    const revenue = [];
+    const netCashflow = [];
+    let flaggedCount = 0;
+    for (let i = 1; i < lines.length && revenue.length < 6; i++) {
+      const cols = lines[i].split(',').map(c => c.trim());
+      months.push(monthIdx >= 0 ? cols[monthIdx] : `M${i}`);
+      revenue.push(Number(cols[revIdx]));
+      netCashflow.push(Number(cols[netIdx]));
+      if (flagIdx >= 0 && cols[flagIdx] === '1') flaggedCount += 1;
+    }
+    if (revenue.length !== 6) {
+      throw new Error(`需要 6 个月数据，当前仅解析到 ${revenue.length} 行`);
+    }
+    return { months, revenue, netCashflow, flaggedCount };
+  }
+
+  return {
+    REF_DATE,
+    calcOperatingYears,
+    checkConsistency,
+    checkEligibility,
+    checkMaterials,
+    calcCashflowMetrics,
+    parseCashflowCsv
+  };
+}));
+
+</script>
+<script>
+const products = window.PrecheckProducts.PRODUCTS;
+const clients = window.PrecheckProducts.DEFAULT_CLIENTS;
+const Rules = window.PrecheckRules;
+
+let state = {
+  client: 0,
+  product: 'abc',
+  checked: new Set(),
+  checkRows: [],
+  metrics: null,
+  months: ['2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12']
+};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function curProduct() {
+  return products.find(p => p.id === state.product);
+}
+
+// ===== 产品规则库 =====
+let ruleFilter = 'all';
+
+function setRuleFilter(f) {
+  ruleFilter = f;
+  document.querySelectorAll('#ruleFilter .chip').forEach(c => c.classList.toggle('on', c.dataset.f === f));
+  renderRuleLib();
+}
+
+function productTypeIcon(type) {
+  if (type.includes('抵押')) return '<div class="p-type-ico mort"><svg class="ico-svg stroke" viewBox="0 0 24 24"><use href="#i-product"/></svg></div>';
+  if (type.includes('担保')) return '<div class="p-type-ico guar"><svg class="ico-svg stroke" viewBox="0 0 24 24"><use href="#i-rules"/></svg></div>';
+  return '<div class="p-type-ico cred"><svg class="ico-svg stroke" viewBox="0 0 24 24"><use href="#i-flow"/></svg></div>';
+}
+
+function renderRuleLib() {
+  const groups = ['房产抵押', '政府性融资担保（保证）', '纯信用（以税授信）', '纯信用'];
+  const list = products.filter(p => ruleFilter === 'all' || p.type.startsWith(ruleFilter));
+  const html = groups.map(g => {
+    const items = list.filter(p => p.type === g);
+    if (!items.length) return '';
+    const cnt = items.length;
+    const cards = items.map(p => `
+      <div class="p-card" onclick="state.product='${p.id}';go(1)" role="button" tabindex="0" aria-label="查看产品 ${esc(p.name)}" onkeydown="if(event.key==='Enter'){this.click()}">
+        <div class="p-head">
+          ${productTypeIcon(p.type)}
+          <div class="p-name">${esc(p.name)}<div class="p-inst">${esc(p.institution)}</div></div>
+          <span class="tag muted">${esc(p.type)}</span>
+        </div>
+        <div class="p-tags">
+          <span class="tag muted">${esc(p.mode)}</span>
+          ${p.excludedIndustries.length ? `<span class="tag warn">限入行业：${esc(p.excludedIndustries.join('、'))}</span>` : ''}
+        </div>
+        <div class="p-meta">
+          <div class="pm">额度上限<b>${p.max} 万</b></div>
+          <div class="pm">最低经营年限<b>${p.minYears} 年</b></div>
+          <div class="pm">材料包<b>${p.materials.length} 项</b></div>
+        </div>
+      </div>`).join('');
+    return `<div class="p-group-title">${esc(g)}<span class="cnt">${cnt} 款</span></div>${cards}`;
+  }).join('');
+  $('ruleLib').innerHTML = html || '<div class="empty"><svg width="64" height="64" viewBox="0 0 24 24" style="color:var(--fg-muted)"><use href="#i-rules"/></svg><div class="e-title">暂无匹配产品</div><div class="e-desc">换个担保方式筛选看看</div></div>';
+}
+
+function showView(key) {
+  // key: 'home' / 'prod' / 'settings' 或 0..4（数字步骤）
+  const special = ['home', 'prod', 'settings'];
+  const isSpecial = special.includes(key);
+  document.querySelectorAll('[data-p]').forEach(x => {
+    const p = x.dataset.p;
+    x.hidden = isSpecial ? (p !== key) : (special.includes(p) || +p !== key);
+  });
+  // 流程标题与步进器：仅数字流程页显示
+  document.querySelectorAll('[data-flow]').forEach(x => { x.hidden = isSpecial; });
+  // 步进器高亮
+  document.querySelectorAll('[data-s]').forEach(x => {
+    x.classList.toggle('on', !isSpecial && +x.dataset.s === key);
+  });
+  // 侧边栏高亮
+  document.querySelectorAll('.nav[data-nav]').forEach(x => {
+    x.classList.toggle('on', x.dataset.nav === String(key));
+  });
+  if (key === 4) makeReport();
+  if (key === 'prod') renderRuleLib();
+  if (key === 'home') renderStats();
+  window.scrollTo(0, 0);
+}
+
+function go(n) {
+  showView(n);
+}
+
+function goHome() {
+  renderHomeClients();
+  showView('home');
+}
+
+function clientAvatar(name, i) {
+  const hues = ['#2563C9', '#C77E2E', '#2E7D32'];
+  return `<span class="avatar-chip" style="background:${hues[i % hues.length]}">${esc(name.charAt(0))}</span>`;
+}
+
+function renderClients() {
+  $('clientList').innerHTML = clients.map((c, i) =>
+    `<div class="client ${state.client === c.id ? 'sel' : ''}" role="button" tabindex="0" aria-label="选择客户 ${esc(c.name)}" onclick="selectClient(${c.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectClient(${c.id})}">
+      ${clientAvatar(c.name, i)}
+      <div class="c-body"><b>${esc(c.name)}</b><small>${esc(c.meta)}</small></div>
+      <span class="tag ${state.client === c.id ? 'ok' : 'muted'}">${state.client === c.id ? '已选中' : esc(c.status)}</span>
+    </div>`
+  ).join('');
+  $('clientBanner').textContent = '当前客户：' + clients[state.client].name;
+}
+
+function renderHomeClients() {
+  $('homeClientList').innerHTML = clients.map((c, i) =>
+    `<div class="client" role="button" tabindex="0" aria-label="打开客户 ${esc(c.name)}" onclick="selectClient(${c.id});go(0)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectClient(${c.id});go(0)}">
+      ${clientAvatar(c.name, i)}
+      <div class="c-body"><b>${esc(c.name)}</b><small>${esc(c.meta)}</small></div>
+      <span class="tag ${c.id === 0 ? 'warn' : 'muted'}">${esc(c.status)}</span>
+    </div>`
+  ).join('');
+}
+
+// ===== 概览统计卡（真实数据联动） =====
+function ring(circ, offset, cls) {
+  return `<svg class="ring" width="40" height="40" viewBox="0 0 40 40"><circle class="bg" cx="20" cy="20" r="16"/><circle class="fg ${cls || ''}" cx="20" cy="20" r="16" stroke-dasharray="${circ}" stroke-dashoffset="${offset}"/></svg>`;
+}
+
+function renderStats() {
+  const total = clients.length;
+  const prodCnt = products.length;
+  // 待核对：状态含「待」或「核对」或「未」的客户数
+  const pending = clients.filter(c => /待|核对|未/.test(c.status)).length;
+  const done = total - pending;
+  const C = 100.5; // 周长 2πr, r=16
+  const pendingClient = clients.find(c => /待|核对/.test(c.status));
+  const pendingName = pendingClient ? pendingClient.name.split('（')[0].replace(/管理有限公司|有限公司/, '') : '';
+  $('homeStats').innerHTML = `
+    <div class="stat blue">${ring(C, C * (1 - total / 10), '')}
+      <div class="s-ico"><svg class="ico-svg stroke" viewBox="0 0 24 24"><use href="#i-client"/></svg></div>
+      <div class="s-k">服务客户</div><div class="s-v">${total}</div><div class="s-d">代账账户名下小微客户</div>
+    </div>
+    <div class="stat orange">${ring(C, C * (1 - prodCnt / 10), 'orange')}
+      <div class="s-ico"><svg class="ico-svg stroke" viewBox="0 0 24 24"><use href="#i-rules"/></svg></div>
+      <div class="s-k">产品规则</div><div class="s-v">${prodCnt}</div><div class="s-d">覆盖抵押 / 担保 / 信用</div>
+    </div>
+    <div class="stat green">${ring(C, C * (1 - pending / Math.max(total, 1)), 'green')}
+      <div class="s-ico"><svg class="ico-svg stroke" viewBox="0 0 24 24"><use href="#i-check"/></svg></div>
+      <div class="s-k">待核对预审</div><div class="s-v">${pending}</div><div class="s-d">${pendingName ? pendingName + ' 等客户' : '暂无待办'}</div>
+    </div>
+    <div class="stat gray">
+      <div class="s-ico"><svg class="ico-svg stroke" viewBox="0 0 24 24"><use href="#i-report"/></svg></div>
+      <div class="s-k">已备齐客户</div><div class="s-v">${done}</div><div class="s-d">本月生成报告 0 份</div>
+    </div>`;
+}
+
+// ===== 全局搜索 =====
+function onSearch(q) {
+  const drop = $('searchDrop');
+  q = (q || '').trim().toLowerCase();
+  if (!q) { drop.innerHTML = ''; drop.hidden = true; return; }
+  const hits = [];
+  clients.forEach(c => { if (c.name.toLowerCase().includes(q) || (c.clientCode || '').toLowerCase().includes(q)) hits.push({ t: '客户', label: c.name, act: `selectClient(${c.id});go(0)` }); });
+  products.forEach(p => { if (p.name.toLowerCase().includes(q) || p.institution.toLowerCase().includes(q)) hits.push({ t: '产品', label: p.name, act: `state.product='${p.id}';go(1)` }); });
+  // 材料关键词
+  const matHits = new Set();
+  products.forEach(p => p.materials.forEach(m => { if (m.toLowerCase().includes(q)) matHits.add(m); }));
+  matHits.forEach(m => hits.push({ t: '材料', label: m, act: `go(2)` }));
+  if (!hits.length) {
+    drop.innerHTML = '<div class="sd-empty">未找到「' + esc(q) + '」相关的客户、产品或材料</div>';
+  } else {
+    drop.innerHTML = hits.slice(0, 8).map(h =>
+      `<div class="sd-item" onclick="hideSearch();${h.act}"><span class="avatar-chip" style="width:26px;height:26px;font-size:12px;border-radius:7px;background:${h.t === '客户' ? '#2563C9' : h.t === '产品' ? '#C77E2E' : '#2E7D32'}">${esc(h.label.charAt(0))}</span>${esc(h.label)}<span class="sd-t">${h.t}</span></div>`
+    ).join('');
+  }
+  drop.hidden = false;
+}
+function hideSearch() { $('searchDrop').hidden = true; }
+
+// ===== 弹出层 =====
+function toggleNotif() {
+  const p = $('notifPop');
+  $('helpPop').hidden = true;
+  p.hidden = !p.hidden;
+}
+function showHelp() {
+  const p = $('helpPop');
+  $('notifPop').hidden = true;
+  p.hidden = !p.hidden;
+}
+function showSettings() { showView('settings'); }
+
+// ===== 设置项 =====
+function toggleTight(on) { document.body.classList.toggle('compact', Boolean(on)); }
+function toggleNum(on) { document.body.classList.toggle('no-tabnum', !on); }
+
+function loadClientData(clientId) {
+  const c = clients.find(x => x.id === clientId) || clients[0];
+  state.client = c.id;
+  state.product = c.defaultProductId;
+  state.checked = new Set(c.checkedMaterialIndices || []);
+  state.checkRows = [];
+  state.months = c.cashflowSummary.months.slice();
+
+  $('nameLic').value = c.consistency.nameLic;
+  $('nameCon').value = c.consistency.nameCon;
+  $('usccLic').value = c.consistency.usccLic;
+  $('usccTax').value = c.consistency.usccTax;
+  $('legalLic').value = c.consistency.legalLic;
+  $('legalContract').value = c.consistency.legalContract;
+
+  $('foundDate').value = c.profile.foundDate;
+  $('amount').value = c.profile.amount;
+  $('ownerAge').value = c.profile.ownerAge;
+  $('industry').value = c.profile.industry;
+  $('taxGrade').value = c.profile.taxGrade;
+  $('taxTotal').value = c.profile.taxTotal;
+  $('bankCount').value = c.profile.bankCount;
+
+  $('productSel').value = state.product;
+  $('cashBal').value = c.cashflowSummary.cashBal;
+  $('fixedCost').value = c.cashflowSummary.fixedCost;
+  $('csvStatus').textContent = `当前使用客户「${c.name}」的内置 Mock 流水数据。`;
+
+  if ($('productDiff')) { $('productDiff').style.display = 'none'; $('productDiff').textContent = ''; }
+  renderClients();
+  renderProductInfo();
+  renderMaterials();
+  renderFlow(c.cashflowSummary.revenue, c.cashflowSummary.netCashflow);
+  $('checkResult').innerHTML = '';
+  calcFlow();
+}
+
+function selectClient(i) {
+  loadClientData(i);
+}
+
+function renderProducts() {
+  $('productSel').innerHTML = products.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
+  $('productSel').value = state.product;
+  renderProductInfo();
+}
+
+function _normMatKey(name) {
+  if (/营业执照/.test(name)) return 'lic';
+  if (/公司章程/.test(name)) return 'charter';
+  if (/企业主身份证|实际控制人身份证/.test(name)) return 'owner_id';
+  if (/婚姻/.test(name)) return 'marriage';
+  if (/流水/.test(name)) return 'bank_flow';
+  if (/纳税/.test(name)) return 'tax_doc';
+  if (/合同|订单/.test(name)) return 'contract';
+  return name;
+}
+
+function selectProduct() {
+  const prevProd = curProduct();
+  const prevCheckedKeys = new Set();
+  if (prevProd && prevProd.materials) {
+    prevProd.materials.forEach((m, idx) => {
+      if (state.checked.has(idx)) prevCheckedKeys.add(_normMatKey(m));
+    });
+  }
+  state.product = $('productSel').value;
+  const nextProd = curProduct();
+  const inherited = new Set();
+  const addedItems = [];
+  if (nextProd && nextProd.materials) {
+    nextProd.materials.forEach((m, idx) => {
+      if (prevCheckedKeys.has(_normMatKey(m))) inherited.add(idx);
+      else addedItems.push(m);
+    });
+  }
+  state.checked = inherited;
+  state.checkRows = [];
+  renderProductInfo();
+  renderMaterials();
+  $('checkResult').innerHTML = '';
+
+  const diffEl = $('productDiff');
+  if (diffEl && prevProd && nextProd && prevProd.id !== nextProd.id) {
+    if (!nextProd.materials.length) {
+      diffEl.textContent = `担保方式切换：由「${prevProd.name}（${prevProd.type}，${prevProd.materials.length} 项）」切换为「${nextProd.name}（${nextProd.type}）」，无需纸质材料包，改为核对线上税务/征信授权与准入门槛。`;
+    } else {
+      const sampleAdded = addedItems.slice(0, 4).map(x => '《' + x + '》').join('、') + (addedItems.length > 4 ? ' 等' : '');
+      diffEl.textContent = `担保方式切换：由「${prevProd.name}（${prevProd.type}，${prevProd.materials.length} 项）」切换为「${nextProd.name}（${nextProd.type}，${nextProd.materials.length} 项）」——自动继承已备通用基础材料 ${inherited.size} 项，待补齐新增专属/抵质押材料 ${addedItems.length} 项${sampleAdded ? '（含 ' + sampleAdded + '）' : ''}。`;
+    }
+    diffEl.style.display = 'block';
+  }
+}
+
+function checkAllMat(allOn) {
+  const p = curProduct();
+  state.checked = allOn ? new Set(p.materials.map((_, i) => i)) : new Set();
+  state.checkRows = [];
+  renderMaterials();
+  $('checkResult').innerHTML = '';
+}
+
+function renderProductInfo() {
+  const p = curProduct();
+  $('productInfo').innerHTML = `担保：${esc(p.type)} ｜ 办理：${esc(p.mode)} ｜ 演示材料包：<b>${p.materials.length} 项</b><br>额度与年限仅用于核对公开上限/门槛，不代表客户可获批。`;
+}
+
+function renderMaterials() {
+  const p = curProduct();
+  if ($('matQuickBtns')) $('matQuickBtns').style.display = p.materials.length ? 'inline-flex' : 'none';
+  $('matList').innerHTML = p.materials.length
+    ? p.materials.map((m, i) => `<label class="checkline"><input type="checkbox" ${state.checked.has(i) ? 'checked' : ''} onchange="toggleMat(${i},this.checked)"><span>${esc(m)}</span></label>`).join('')
+    : '<div class="banner">本产品无纸质材料包；仍需线上身份认证、税务/征信等数据授权。这里核对公开准入条件，不代替银行审批。</div>';
+}
+
+function toggleMat(i, on) {
+  on ? state.checked.add(i) : state.checked.delete(i);
+  state.checkRows = [];
+}
+
+function tag(text, cls) {
+  return `<span class="tag ${cls}">${esc(text)}</span>`;
+}
+
+function runCheck() {
+  const p = curProduct();
+  const consistInput = {
+    nameLic: $('nameLic').value,
+    nameCon: $('nameCon').value,
+    usccLic: $('usccLic').value,
+    usccTax: $('usccTax').value,
+    legalLic: $('legalLic').value,
+    legalContract: $('legalContract').value
+  };
+  const profile = {
+    foundDate: $('foundDate').value,
+    amount: $('amount').value,
+    ownerAge: $('ownerAge').value,
+    industry: $('industry').value,
+    taxGrade: $('taxGrade').value,
+    taxTotal: $('taxTotal').value,
+    bankCount: $('bankCount').value
+  };
+  const rows = Rules.checkConsistency(consistInput)
+    .concat(Rules.checkEligibility(p, profile))
+    .concat(Rules.checkMaterials(p, state.checked));
+
+  state.checkRows = rows;
+  const missing = p.materials.length - state.checked.size;
+  const cBad = rows.filter(r => r.kind === 'consist' && r.cls === 'bad').length;
+  const rBad = rows.filter(r => r.kind === 'rule' && r.cls === 'bad').length;
+  const man = rows.filter(r => r.cls === 'warn').length;
+
+  $('checkResult').innerHTML =
+    `<div class="result"><b>核对完成：</b>${p.materials.length ? `材料 ${state.checked.size}/${p.materials.length} 项已备，缺失 ${missing} 项` : '本产品无需纸质材料（演示材料包 0 项），仍需税务/征信授权'}；跨材料不一致 ${cBad} 处；公开准入不符合 ${rBad} 项；待人工确认 ${man} 项。</div>
+    <table>
+      <thead><tr><th scope="col">检查项</th><th scope="col">结果</th><th scope="col">判定</th><th scope="col">边界说明</th></tr></thead>
+      <tbody>${rows.map(r => `<tr><td>${esc(r.item)}</td><td>${esc(r.detail || r.status)}</td><td>${tag(r.status, r.cls)}</td><td>${esc(r.note)}</td></tr>`).join('')}</tbody>
+    </table>`;
+}
+
+function renderFlow(revArr, netArr) {
+  $('flowInputs').innerHTML = revArr.map((v, i) =>
+    `<div><label>${esc(state.months[i] || (i + 7) + ' 月')} 经营收入（万元）</label><input id="rev${i}" type="number" value="${v}" step="0.1"></div>
+     <div><label>${esc(state.months[i] || (i + 7) + ' 月')} 净经营现金流（万元）</label><input id="net${i}" type="number" value="${netArr[i]}" step="0.1"></div>`
+  ).join('');
+}
+
+function handleCsvUpload(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const parsed = Rules.parseCashflowCsv(e.target.result);
+      state.months = parsed.months;
+      renderFlow(parsed.revenue, parsed.netCashflow);
+      calcFlow();
+      $('csvStatus').textContent = `已本地导入 ${file.name}（6 个月数据${parsed.flaggedCount ? `；含 ${parsed.flaggedCount} 个月份标注 ⚠️ 非经营往来需复核` : ''}）。`;
+    } catch (err) {
+      alert('CSV 解析失败：' + err.message);
+    }
+  };
+  reader.readAsText(file, 'utf-8');
+}
+
+function calcFlow() {
+  const r = [0, 1, 2, 3, 4, 5].map(i => +$('rev' + i).value);
+  const n = [0, 1, 2, 3, 4, 5].map(i => +$('net' + i).value);
+  if (r.some(isNaN) || n.some(isNaN)) return alert('请完整填写 6 个月数据');
+  const m = Rules.calcCashflowMetrics(r, n, $('cashBal').value, $('fixedCost').value);
+  state.metrics = m;
+  const maxRev = Math.max(...r, 1);
+  const bars = r.map((v, i) => {
+    const hPct = Math.max(10, Math.round((Math.max(0, v) / maxRev) * 100));
+    const tip = `${state.months[i] || ('M' + (i + 1))}：经营收入 ${v.toFixed(1)} 万元`;
+    return `<i style="height:${hPct}%" title="${esc(tip)}" class="${i === r.length - 1 ? 'hi' : (v < m.revMean ? 'lo' : '')}"></i>`;
+  }).join('');
+  $('flowResult').innerHTML =
+    `<div class="grid3" style="margin-top:16px">
+      <div class="metric blue"><div class="m-ico"><svg class="ico-svg stroke" viewBox="0 0 24 24"><use href="#i-trendup"/></svg></div><div class="k">月均净经营现金流</div><div class="v">${m.display.netMean}</div></div>
+      <div class="metric orange"><div class="m-ico"><svg class="ico-svg stroke" viewBox="0 0 24 24"><use href="#i-flow"/></svg></div><div class="k">收入波动率</div><div class="v">${m.display.volPct}</div></div>
+      <div class="metric green"><div class="m-ico"><svg class="ico-svg stroke" viewBox="0 0 24 24"><use href="#i-data"/></svg></div><div class="k">现金支撑月数</div><div class="v">${m.display.runwayMonths}</div></div>
+    </div>
+    <div class="result" style="margin-top:12px">
+      <div style="font-size:12.5px;color:var(--fg-muted);margin-bottom:4px">近 6 个月经营收入走势（末月高亮）</div>
+      <div class="spark">${bars}</div>
+    </div>
+    <p class="note" style="margin-top:8px">样本标准差 ${m.revStd.toFixed(2)} 万 ÷ 月均收入 ${m.revMean.toFixed(2)} 万 = ${m.volPct.toFixed(1)}%。波动率高可能来自季节性，是否异常需人工判断——系统只提示，不定性。</p>`;
+}
+
+function makeReport() {
+  if (!state.checkRows.length) runCheck();
+  if (!state.metrics) calcFlow();
+  const p = curProduct();
+  const m = state.metrics;
+  const missing = p.materials.filter((_, i) => !state.checked.has(i));
+  const consist = state.checkRows.filter(r => r.kind === 'consist');
+  const rule = state.checkRows.filter(r => r.kind === 'rule');
+  const badC = consist.filter(r => r.cls === 'bad');
+  const badR = rule.filter(r => r.cls === 'bad');
+  const man = rule.filter(r => r.cls === 'warn');
+
+  const todo = [
+    ...missing.map(x => '补齐《' + x + '》'),
+    ...badC.map(r => '核对 ' + r.tagName + '（' + r.detail + '）'),
+    ...badR.map(r => '处理公开准入项：' + r.item)
+  ];
+
+  $('reportMeta').textContent = `客户：${clients[state.client].name} ｜ 产品：${p.name} ｜ 报告日期：${Rules.REF_DATE}`;
+  $('report').innerHTML =
+    `<h3>一、融资准备摘要</h3>
+    <p>${p.materials.length ? `材料已备 <b>${state.checked.size}/${p.materials.length}</b> 项，缺失 ${missing.length} 项` : '本产品无需纸质材料（材料包 0 项）'}；跨材料一致性发现 <b>${badC.length}</b> 处不一致；公开准入条件 ${badR.length} 项不符合、${man.length} 项待人工确认。</p>
+    <p>${todo.length ? '建议先处理：' + esc(todo.join('；')) + '，再提交银行客户经理。' : '材料表面齐备、公开条件未见不符，仍需由银行完成征信、贸易背景与押品核实。'}</p>
+
+    <h3 style="margin-top:12px">二、流水健康度指标</h3>
+    <table>
+      <thead><tr><th scope="col">指标</th><th scope="col">数值</th><th scope="col">口径</th></tr></thead>
+      <tbody>
+        <tr><td>月均净经营现金流</td><td>${m.netMean.toFixed(1)} 万元</td><td>近 6 个月（经营流入−流出）的算术平均</td></tr>
+        <tr><td>收入波动率</td><td>${m.volPct.toFixed(0)}%</td><td>月收入样本标准差（n−1）÷ 月均收入</td></tr>
+        <tr><td>现金支撑月数</td><td>${isNaN(m.runwayMonths) ? '—' : m.runwayMonths.toFixed(1) + ' 个月'}</td><td>期末现金余额 ÷ 月均固定支出</td></tr>
+      </tbody>
+    </table>
+    <p class="note">描述性指标，不打分、不预测违约；是否属季节性经营需人工判断。</p>
+
+    <h3 style="margin-top:12px">三、跨材料不一致项</h3>
+    <p>${badC.length ? badC.map(r => esc(r.detail + '（系统只发现差异，不判断哪份为真）')).join('<br>') : '未发现企业名称、统一社会信用代码、法定代表人姓名的跨材料差异。'}</p>
+
+    <h3 style="margin-top:12px">四、公开准入条件核对</h3>
+    <table>
+      <thead><tr><th scope="col">检查项</th><th scope="col">录入值 / 推算值</th><th scope="col">判定</th><th scope="col">边界说明</th></tr></thead>
+      <tbody>${rule.map(r => `<tr><td>${esc(r.item)}</td><td>${esc(r.detail)}</td><td>${tag(r.status, r.cls)}</td><td>${esc(r.note)}</td></tr>`).join('')}</tbody>
+    </table>
+
+    <h3 style="margin-top:12px">五、缺失材料清单</h3>
+    <p>${missing.length ? esc(missing.map(x => '《' + x + '》').join('、')) : '无（或本产品无纸质材料包）'}</p>
+
+    <h3 style="margin-top:12px">六、免责声明</h3>
+    <p style="font-size:12px;color:var(--fg-muted)">本报告仅为融资准备辅助工具，不构成任何授信审批、贷款承诺或额度保证。流水健康度为描述性指标，不构成信用评价。最终审批以银行内部政策及人工审核为准。</p>`;
+}
+
+renderProducts();
+loadClientData(0);
+goHome();
+</script>
+</body>
+</html>
